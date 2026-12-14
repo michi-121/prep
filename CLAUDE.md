@@ -74,7 +74,7 @@ Claude integration in `docs/RUNNER.md`, the pack files in
 - Schema changes: add `src-tauri/schema/00N_*.sql`, list it in `db.rs` MIGRATIONS and `src/lib/store/testDb.ts`. Never edit a shipped step.
 - No `window.confirm/prompt`: use `ask` from `src/components/Dialogs.tsx`.
 - Motion: Settings → Motion full / calm / off (`data-motion` on `<html>`), as Flashcards. Never make input wait for an animation. What can appear and disappear goes through `Presence` (`src/components/motion/`), never `{open && …}`: React would take it away with no exit. Check motion in the app, stopped halfway (a wrong CSS rule turns an animation off without an error).
-- Identifier `com.gaggi32.prep`, publisher `gaggi32`: never change either without a carry-over like Flashcards' `adopt_old_folders`.
+- Identifier `com.gaggi32.prep`, publisher `gaggi32`. This is the last version with them: every newer version is another app to the system, so `moving.rs` copies the data to `com.michi-121.prep`, hands over the installer's key, opens the download page and quits. Nothing here is deleted.
 - Hotkey default `CommandOrControl+Alt+P` (Dash, Lingo and Flashcards own Ctrl+Shift+Space, Ctrl+Shift+L and Ctrl+Alt+F; on Swiss keyboards AltGr = Ctrl+Alt, and AltGr+P types nothing).
 - Version lives in three places: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`. The release job refuses a tag that does not match all three.
 

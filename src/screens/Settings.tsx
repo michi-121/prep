@@ -1,7 +1,6 @@
 // Settings, in tabs as in SPEC.md. What is typed in "Find a setting" is looked
 // for in all of them.
 
-import { listen } from '@tauri-apps/api/event';
 import { isEnabled as autostartEnabled } from '@tauri-apps/plugin-autostart';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -24,7 +23,6 @@ import {
   checkUpdate,
   chooseClaude,
   findClaude,
-  installUpdate,
   loadExamplePack,
   movePacksFolder,
   openDataFolder,
@@ -41,6 +39,7 @@ import {
 } from '@/lib/app/native';
 import { libraryHref } from '@/lib/app/library';
 import { useSettings } from '@/lib/app/settings';
+import { useMove } from '@/components/Moving';
 import { CHAT_EFFORTS, CHAT_MODELS, RUN_MODELS } from '@/lib/app/models';
 import { asApiError } from '@/lib/store/errors';
 import { AMOUNT_ANSWERS } from '@/lib/pack/schema';
@@ -242,8 +241,7 @@ export function SettingsScreen() {
   const [autostart, setAutostart] = useState<boolean | null>(null);
   const [update, setUpdate] = useState<UpdateInfo | null>(latestUpdate());
   const [checking, setChecking] = useState(false);
-  /** While an update downloads: percent, or -1 while the size is unknown. */
-  const [installing, setInstalling] = useState<number | null>(null);
+  const { busy: leaving, problem: moveProblem, move } = useMove();
   const [note, setNote] = useState<{ kind: 'ok' | 'err'; text: string; at: string } | null>(null);
   const [backingUp, setBackingUp] = useState(false);
   const [moving, setMoving] = useState(false);
@@ -358,21 +356,6 @@ export function SettingsScreen() {
       void navigate(`/packs/${await loadExamplePack()}`);
     } catch (err) {
       say('data', 'err', asApiError(err, 'Could not load the example.').message);
-    }
-  }
-
-  async function doInstall() {
-    setInstalling(-1);
-    clearNote('update');
-    const off = await listen<number>('update-progress', (e) => setInstalling(e.payload));
-    try {
-      // Restarts the app when it is done, so this only returns on a failure.
-      await installUpdate();
-    } catch (err) {
-      say('update', 'err', `${asApiError(err).message} You can still get it from the download page.`);
-      setInstalling(null);
-    } finally {
-      off();
     }
   }
 
@@ -760,21 +743,15 @@ export function SettingsScreen() {
                 <button
                   type="button"
                   className="rt-btn rt-btn--sm rt-btn--primary"
-                  disabled={installing !== null}
-                  onClick={() => void doInstall()}
+                  disabled={leaving}
+                  onClick={() => void move()}
                 >
-                  {installing === null
-                    ? `install ${update.latest}`
-                    : installing < 0
-                      ? 'downloading…'
-                      : installing >= 100
-                        ? 'installing…'
-                        : `downloading ${installing}%`}
+                  {leaving ? 'getting ready…' : `get version ${update.latest}`}
                 </button>
                 <button
                   type="button"
                   className="rt-linkbtn"
-                  title="The release page on GitHub, to download the installer yourself"
+                  title="The release page on GitHub. Your data only comes along with the button beside this"
                   onClick={() => void openDownloadPage()}
                 >
                   download page
@@ -787,10 +764,15 @@ export function SettingsScreen() {
           <div className="pp-news pp-news--update">
             <UpdateNotes missed={update.missed} current={update.current} />
             <p className="rt-small rt-ink-faint pp-news__foot">
-              Installing downloads it from GitHub, checks it is signed by Prep, installs it and restarts the app. Your
-              packs and scores stay.
+              This closes Prep, copies your data for the new version and opens its download page. Your
+              packs and scores come along.
             </p>
           </div>
+        )}
+        {moveProblem && (
+          <p className="rt-small" role="alert">
+            {moveProblem}
+          </p>
         )}
         {noteFor('update')}
         {noteFor('system')}

@@ -12,6 +12,7 @@ mod history;
 mod imports;
 mod imports_app;
 mod materials;
+mod moving;
 mod old_extension;
 mod packs;
 mod print;
@@ -2023,42 +2024,36 @@ fn has_updater_key(plugins: &std::collections::HashMap<String, Json>) -> bool {
         .is_some_and(|k| !k.trim().is_empty())
 }
 
-/// Download the newest release, check its signature against the key built
-/// into this app (tauri.conf.json, plugins.updater.pubkey), install it and
-/// restart. The installer comes from the app, not a browser, so Windows does
-/// not ask about it the way it does a download; the signature is what makes
-/// that safe: anything not signed with the release key is refused. Progress
-/// goes out as "update-progress" (0-100, or -1 while the size is unknown).
+/// Get the newer version: it has a new identifier, so it is a new app to the
+/// system, downloaded once by hand. This restarts Prep to copy the data for it
+/// (moving.rs), which then opens the download page and ends.
 #[tauri::command]
-async fn install_update(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+async fn start_move(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
     main_only(&window)?;
-    use tauri_plugin_updater::UpdaterExt;
-    // Installing ends Prep, and the run with it.
+    // The restart ends Prep, and the run with it.
     runs::refuse_while_running(&db_conn(&app), None)?;
-    if !has_updater_key(&app.config().plugins.0) {
-        return Err("This version of Prep can't install updates by itself.".into());
-    }
-    let update = app
-        .updater()
-        .map_err(|e| e.to_string())?
-        .check()
-        .await
-        .map_err(|e| format!("Could not check for the update: {e}"))?
-        .ok_or("There is no newer version to install.")?;
-    let mut done: usize = 0;
-    let progress = app.clone();
-    update
-        .download_and_install(
-            move |chunk, total| {
-                done += chunk;
-                let pct = total.map_or(-1, |t| if t == 0 { -1 } else { (done as u64 * 100 / t) as i64 });
-                let _ = progress.emit("update-progress", pct);
-            },
-            || {},
-        )
-        .await
-        .map_err(|e| format!("Could not install the update: {e}"))?;
+    moving::request(&app)?;
     app.restart();
+}
+
+/// The start that copies the data: no window, only what came of it.
+fn finish_move(app: &AppHandle) {
+    let replace = if cfg!(target_os = "macos") {
+        "open the download and drag Prep to Applications. When asked, choose Replace."
+    } else {
+        "run the installer. It replaces this version."
+    };
+    let text = format!(
+        "Your packs, scores, chats, settings and backups are ready for the new Prep.\n\nThe download page opens when you \
+         close this message. Then {replace}"
+    );
+    let handle = app.clone();
+    app.dialog().message(text).title("Prep is moving").show(move |_| {
+        if let Err(e) = handle.opener().open_url(DOWNLOAD_PAGE, None::<&str>) {
+            eprintln!("{e}");
+        }
+        handle.exit(0);
+    });
 }
 
 /// The main window showed "What's new" up to `version` (or it was the first
@@ -2292,7 +2287,7 @@ pub fn run() {
             open_link,
             open_download_page,
             check_update,
-            install_update,
+            start_move,
             mark_version_seen,
             show_overlay,
             hide_overlay,
@@ -2376,6 +2371,11 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
 
+            let moved = moving::run_requested(&handle);
+            if let Some(Ok(())) = moved {
+                finish_move(&handle);
+                return Ok(());
+            }
             let data_dir = app.path().app_data_dir()?;
             let mut prefs = settings::load(&handle);
             let opened =
@@ -2456,8 +2456,11 @@ pub fn run() {
                 let _ = register_hotkey(&handle, settings::DEFAULT_HOTKEY);
             }
 
-            if show {
+            if show || moved.is_some() {
                 show_main(&handle);
+            }
+            if let Some(Err(e)) = moved {
+                handle.dialog().message(e).title("Prep could not move").show(|_| {});
             }
             Ok(())
         })
@@ -2466,9 +2469,11 @@ pub fn run() {
 
     app.run(|app, event| match event {
         tauri::RunEvent::Exit => {
-            let state = app.state::<AppState>();
-            state.runner.quit();
-            state.chats.quit();
+            // Not there in the start that only copies the data.
+            if let Some(state) = app.try_state::<AppState>() {
+                state.runner.quit();
+                state.chats.quit();
+            }
             imports_app::quit(app);
         }
         // macOS: clicking the Dock icon with no window showing.
