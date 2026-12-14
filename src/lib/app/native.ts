@@ -140,8 +140,8 @@ export type UpdateInfo = {
   missed: { version: string; notes: string }[];
 };
 export const checkUpdate = () => call<UpdateInfo>('check_update');
-/** Restarts to copy the data for the new version, opens its download page and quits; only returns on a failure. */
-export const startMove = () => call<void>('start_move');
+/** Downloads, checks the signature, installs and restarts; progress comes as "update-progress". */
+export const installUpdate = () => call<void>('install_update');
 export const markVersionSeen = (version: string) => call<Settings>('mark_version_seen', { version });
 export const openDownloadPage = () => call<void>('open_download_page');
 export const openLink = (url: string) => call<void>('open_link', { url });

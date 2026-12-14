@@ -2,6 +2,11 @@
 
 All notable changes to Prep. Newest first. Each release: Added / Changed / Fixed / Removed, one line per change a user would notice.
 
+## [2.0.0] — 2026-12-14
+
+### Changed
+- Prep has a new address. If you have version 1.1.0 or older, don't install this over it yourself: update inside the app to 1.1.0 first, then press "get version". That brings your data along.
+
 ## [1.1.0] — 2026-12-14
 
 ### Changed

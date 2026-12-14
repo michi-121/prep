@@ -28,4 +28,4 @@ language follows the request. Then stop and tell me what you found before M1.
 Rules for every milestone: work in small commits; keep `npm test`, `npm run typecheck` and
 `cargo test` green; tick PLAN.md's boxes; add user-visible changes to CHANGELOG.md under
 Unreleased; never drive the GUI while I might be using the PC; run dev builds under the
-`com.gaggi32.prep.dev` identifier.
+`com.michi-121.prep.dev` identifier.

@@ -9,7 +9,6 @@ import { DialogHost, ask } from '@/components/Dialogs';
 import { IconPack, IconSettings } from '@/components/Icons';
 import Link from '@/components/Link';
 import { Presence } from '@/components/motion/Presence';
-import { Moving } from '@/components/Moving';
 import { WhatsNew } from '@/components/WhatsNew';
 import { latestUpdate, onUpdate } from '@/lib/app/background';
 import { quitApp, type UpdateInfo } from '@/lib/app/native';
@@ -129,7 +128,6 @@ export function App() {
         <div className="rt-page pp-page">
           <div className="pp-app">
             <AppBar />
-            <Moving />
             <WhatsNew />
             <PageMotion>
               <Routes>

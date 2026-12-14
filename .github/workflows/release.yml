@@ -4,7 +4,11 @@ name: Release
 # Windows and macOS installers, attach them and their SHA-256 sums to a GitHub
 # release, then publish it. The app's update check reads that release; its
 # notes are the version's CHANGELOG.md section (a tag without one is refused),
-# and latest.json tells the in-app updater where the signed builds are.
+# and update.json tells the in-app updater where the signed builds are.
+#
+# latest.json is only for versions up to 1.1.0, which have another identifier:
+# it is always that of v1.1.0, the version that moves their data. Attach it to
+# every release, or those installs replace themselves and start empty.
 #
 # Update signing: the build job signs each installer with the updater key
 # (secrets TAURI_SIGNING_PRIVATE_KEY and _PASSWORD; the app holds the public
@@ -177,7 +181,7 @@ jobs:
           pattern: installer-*
           path: upload
           merge-multiple: true
-      - name: Write latest.json for the in-app updater
+      - name: Write update.json for the in-app updater
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
@@ -204,10 +208,17 @@ jobs:
               "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
               "platforms": platforms,
           }
-          with open("upload/latest.json", "w", encoding="utf-8") as f:
+          with open("upload/update.json", "w", encoding="utf-8") as f:
               json.dump(data, f, indent=2)
           print(json.dumps({k: v["url"] for k, v in platforms.items()}, indent=2))
           EOF
+      - name: Older versions update to the one that moves their data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release download "v1.1.0" --repo "$REPO" --pattern latest.json --dir upload
+          test "$(python3 -c 'import json; print(json.load(open("upload/latest.json"))["version"])')" = "1.1.0"
       - name: Attach to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -105,8 +105,8 @@ mod tests {
         fn new() -> Self {
             let id = uuid::Uuid::new_v4().to_string();
             let root = std::env::temp_dir().join(format!("prep-old-{id}"));
-            let entries = if cfg!(windows) { format!(r"Software\com.gaggi32.prep.test-{id}").into() } else { root.join("entries") };
-            let old = Old { dir: root.join("data/browser"), host: "com.gaggi32.prep.test".into(), entries };
+            let entries = if cfg!(windows) { format!(r"Software\com.michi-121.prep.test-{id}").into() } else { root.join("entries") };
+            let old = Old { dir: root.join("data/browser"), host: "com.michi-121.prep.test".into(), entries };
             fs::create_dir_all(old.dir.join("host/1")).unwrap();
             fs::write(old.dir.join("browsers.json"), r#"["chrome"]"#).unwrap();
             Self(old, root)
@@ -118,7 +118,7 @@ mod tests {
             #[cfg(windows)]
             {
                 let key = windows_registry::CURRENT_USER.create(self.0.key(place)).unwrap();
-                key.set_string("", dir.join("com.gaggi32.prep.test.json").to_str().unwrap()).unwrap();
+                key.set_string("", dir.join("com.michi-121.prep.test.json").to_str().unwrap()).unwrap();
             }
             #[cfg(not(windows))]
             {
