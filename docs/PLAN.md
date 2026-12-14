@@ -31,8 +31,8 @@ no open questions.
 ## M1 · Scaffold from Flashcards (1 day)
 - [x] Vite + React 19 + TS + Tauri v2, `package.json` like Flashcards (add
       `markdown-it`, `markdown-it-container`, `pdfjs-dist`, `zod`; dev: vitest, @types).
-      Dev port **1450**. Identifier **`com.gaggi32.prep`**, product name **Prep**,
-      publisher `gaggi32`. Version `0.1.0` in the three places.
+      Dev port **1450**. Identifier **`com.michi-121.prep`**, product name **Prep**,
+      publisher `michi-121`. Version `0.1.0` in the three places.
 - [x] Copy the styles and shared components listed in `docs/DESIGN.md`; Prep's accent.
 - [x] `lib.rs`: main + overlay windows built in Rust with the navigation guard, tray,
       single instance, global hotkey (`CommandOrControl+Alt+P`), `settings.rs`, `db.rs`

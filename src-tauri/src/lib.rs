@@ -2377,6 +2377,9 @@ pub fn run() {
             let handle = app.handle().clone();
 
             let data_dir = app.path().app_data_dir()?;
+            // Version 1.1.0 copied the data here and puts this in it. Once it is
+            // gone, the data is this version's, and no copy replaces it.
+            let _ = std::fs::remove_file(data_dir.join("waiting-for-new-version"));
             let mut prefs = settings::load(&handle);
             let opened =
                 db::open(&db::path_in(&data_dir), &backups_dir(&handle)?, &settings::path(&handle)?, &prefs.last_run_version);

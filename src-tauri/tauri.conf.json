@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Prep",
-  "version": "1.0.1",
-  "identifier": "com.gaggi32.prep",
+  "version": "2.0.0",
+  "identifier": "com.michi-121.prep",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1450",
@@ -50,7 +50,7 @@
     "targets": ["nsis", "dmg", "app"],
     "category": "Education",
     "shortDescription": "Exam prep packs from your course materials",
-    "publisher": "gaggi32",
+    "publisher": "michi-121",
     "copyright": "© 2026 michi-121",
     "icon": [
       "icons/32x32.png",
@@ -77,7 +77,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk3NzMzRTREM0Y3NDA5QUQKUldTdENYUS9UVDV6bDVTVTl4UjBYV0c0OFJoazdOWTErMzBNVUpBdWpGMkVlU1J4T0RUeUdSTnIK",
       "endpoints": [
-        "https://github.com/michi-121/prep/releases/latest/download/latest.json"
+        "https://github.com/michi-121/prep/releases/latest/download/update.json"
       ],
       "windows": {
         "installMode": "passive"
