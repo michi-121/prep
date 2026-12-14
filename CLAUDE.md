@@ -89,7 +89,7 @@ After it is published, point the download page (404canvas.ch/projects/prep) at i
 
 ## Only the owner can do
 - Install and sign in to Claude Code on this computer (`claude`, then `/login`); Prep uses that login.
-- Create the GitHub repo `gaggi32/prep` and keep it public (update check and updater read its releases without a token).
+- Create the GitHub repo `michi-121/prep` and keep it public (update check and updater read its releases without a token).
 - Generate the updater key, keep a backup of it and its password, set the two repo secrets.
 - Copy the private files and `private-history` to a new machine (they are not on GitHub).
 - On a new clone: `git config core.hooksPath scripts/hooks`.

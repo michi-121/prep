@@ -42,7 +42,7 @@ It is not made, endorsed or supported by Anthropic.
 ## Install
 
 1. Download the installer from the
-   [latest release](https://github.com/gaggi32/prep/releases/latest): `x64-setup.exe` for
+   [latest release](https://github.com/michi-121/prep/releases/latest): `x64-setup.exe` for
    Windows, `arm64.dmg` for Macs with Apple silicon, `x64.dmg` for Intel Macs. They are not
    signed with a Microsoft or Apple certificate, so your computer will ask whether you trust
    them. Each has its SHA-256 sum beside it.

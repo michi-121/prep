@@ -369,7 +369,7 @@ Flashcards' `db.rs`: `db_select` / `db_batch`, bound parameters only, schema fil
   the pack is made, they are removed from the list, or Prep starts again.
 - The UI never names a path: files go through Rust dialogs and pack-relative paths that
   Rust checks stay inside the pack folder (`canonicalize` + `starts_with`); links through
-  `open_link`'s allow-list (claude.com, github.com/gaggi32/prep).
+  `open_link`'s allow-list (claude.com, github.com/michi-121/prep).
 - The overlay reads only a pack's `exercises.json`, `guide.md` and `coverage.json`, and makes packs only from its own
   dropped or picked files. It can end runs but not start them: the main window starts the
   first run of its packs, with its own texts, and only for a pack that never had a run.

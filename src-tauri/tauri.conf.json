@@ -51,7 +51,7 @@
     "category": "Education",
     "shortDescription": "Exam prep packs from your course materials",
     "publisher": "gaggi32",
-    "copyright": "© 2026 gaggi32",
+    "copyright": "© 2026 michi-121",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -77,7 +77,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk3NzMzRTREM0Y3NDA5QUQKUldTdENYUS9UVDV6bDVTVTl4UjBYV0c0OFJoazdOWTErMzBNVUpBdWpGMkVlU1J4T0RUeUdSTnIK",
       "endpoints": [
-        "https://github.com/gaggi32/prep/releases/latest/download/latest.json"
+        "https://github.com/michi-121/prep/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

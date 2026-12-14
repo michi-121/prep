@@ -54,14 +54,14 @@ const MAIN: &str = "main";
 const OVERLAY: &str = "overlay";
 /// Passed to ourselves by the login item, so a login start stays in the tray.
 const AUTOSTART_FLAG: &str = "--hidden";
-const DOWNLOAD_PAGE: &str = "https://github.com/gaggi32/prep/releases/latest";
-const LATEST_RELEASE: &str = "https://api.github.com/repos/gaggi32/prep/releases/latest";
+const DOWNLOAD_PAGE: &str = "https://github.com/michi-121/prep/releases/latest";
+const LATEST_RELEASE: &str = "https://api.github.com/repos/michi-121/prep/releases/latest";
 /// The recent releases, for the notes of every version an update skips over.
-const RECENT_RELEASES: &str = "https://api.github.com/repos/gaggi32/prep/releases?per_page=20";
+const RECENT_RELEASES: &str = "https://api.github.com/repos/michi-121/prep/releases?per_page=20";
 /// What a link in the UI may open in the default browser: a host, and the
 /// path it has to be at or under ("" for the whole site). Everything else is
 /// refused, and the webviews themselves never navigate away from the app.
-const LINKS: &[(&str, &str)] = &[("claude.com", ""), ("github.com", "/gaggi32/prep")];
+const LINKS: &[(&str, &str)] = &[("claude.com", ""), ("github.com", "/michi-121/prep")];
 /// The Vite server's port: also in vite.config.ts and tauri.conf.json.
 const DEV_PORT: u16 = 1450;
 
@@ -1871,7 +1871,7 @@ fn app_info(app: AppHandle) -> AppInfo {
 }
 
 /// Whether a link is on the list: https, nothing but the host in front of the
-/// path, and at or under the listed path ("/gaggi32/prep-evil" is neither).
+/// path, and at or under the listed path ("/michi-121/prep-evil" is neither).
 fn link_allowed(url: &Url) -> bool {
     url.scheme() == "https"
         && url.port().is_none()
@@ -2608,8 +2608,8 @@ mod tests {
         let ok = |u: &str| link_allowed(&Url::parse(u).unwrap());
         assert!(ok("https://claude.com/claude-code"));
         assert!(ok("https://claude.com/"));
-        assert!(ok("https://github.com/gaggi32/prep"));
-        assert!(ok("https://github.com/gaggi32/prep/releases/latest"));
+        assert!(ok("https://github.com/michi-121/prep"));
+        assert!(ok("https://github.com/michi-121/prep/releases/latest"));
         assert!(!ok("http://claude.com/claude-code"));
         assert!(!ok("https://claude.com.evil.example/"));
         assert!(!ok("https://evil.claude.com/"));
@@ -2617,8 +2617,8 @@ mod tests {
         assert!(!ok("https://user@claude.com/"));
         assert!(!ok("https://claude.com:8443/"));
         assert!(!ok("https://github.com/"));
-        assert!(!ok("https://github.com/gaggi32/prep-evil"));
-        assert!(!ok("https://github.com/gaggi32/prep/../../someone/else"));
+        assert!(!ok("https://github.com/michi-121/prep-evil"));
+        assert!(!ok("https://github.com/michi-121/prep/../../someone/else"));
         assert!(!ok("file:///C:/Windows/win.ini"));
     }
 

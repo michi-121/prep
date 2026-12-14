@@ -2,7 +2,7 @@
 name = "prep"
 version = "1.0.1"
 description = "Prep — exam prep packs from your course materials"
-authors = ["gaggi32"]
+authors = ["michi-121"]
 edition = "2021"
 rust-version = "1.77.2"
 
