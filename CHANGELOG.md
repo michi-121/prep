@@ -2,6 +2,15 @@
 
 All notable changes to Prep. Newest first. Each release: Added / Changed / Fixed / Removed, one line per change a user would notice.
 
+## [2.1.0] — 2026-12-15
+
+### Added
+- Files tab: "save as PDF" for Markdown files, such as one you saved from the chat, and "save a copy…" for any file.
+- The exported exercises also open on a phone that shows the file without running it (a preview, a mail or chat app): you see every exercise and can open its solution. A note says to open the file in a browser to check your answers.
+
+### Changed
+- PDFs and the exported exercises are in the colours you chose in Settings → Look.
+
 ## [2.0.0] — 2026-12-14
 
 ### Changed
