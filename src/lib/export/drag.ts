@@ -30,7 +30,7 @@ async function make(packId: string): Promise<string> {
   }
   // Elsewhere a print panel would open.
   const pdf = raw.guide?.trim() && info.platform === 'windows' ? pdfOf(pack, raw) : null;
-  const html = htmlOf(pack, raw, settings.shuffleOptions);
+  const html = htmlOf(pack, raw, settings);
   if (!pdf && !html) {
     throw new Error('There is nothing in this pack to drag out as a file. Settings → data can drag out whole packs instead.');
   }

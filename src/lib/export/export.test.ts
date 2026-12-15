@@ -85,6 +85,36 @@ describe('the exported HTML', () => {
     expect(html).toContain('<html lang="de-CH">');
   });
 
+  it('shows the exercises and their solutions where no script runs', () => {
+    const html = exercisesHtml({ file, language: 'en-GB', shuffle: true });
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    const shown = page.getElementById('prep-static')!;
+    expect(shown.querySelectorAll('.ex-card')).toHaveLength(all.length);
+    expect(shown.querySelector('.page-note')!.textContent).toContain('open the file in a browser');
+    for (const c of shown.querySelectorAll('.ex-card')) {
+      const box = c.querySelector<HTMLInputElement>('.ex-reveal')!;
+      expect(c.querySelector(`label[for="${box.id}"]`), c.getAttribute('data-ex')!).not.toBeNull();
+      expect(c.querySelector('button')).toBeNull();
+    }
+    expect(html.indexOf('Open this file in a web browser')).toBeLessThan(200);
+
+    const [data, code] = scriptsOf(html);
+    const holder = Object.assign(document.createElement('script'), { type: 'application/json', id: 'prep-data' });
+    holder.textContent = data;
+    document.body.replaceChildren(document.importNode(shown, true), holder);
+    new Function(code)();
+    expect(document.getElementById('prep-static')).toBeNull();
+    expect(document.querySelectorAll('.ex-card')).toHaveLength(all.length);
+  });
+
+  it('has the app’s colours', () => {
+    expect(exercisesHtml({ file, language: 'de-CH', shuffle: true, colorway: 'lagoon' })).toContain(
+      '<html lang="de-CH" data-colorway="lagoon">',
+    );
+    expect(exercisesHtml({ file, language: 'de-CH', shuffle: true, colorway: 'plum' })).toContain('<html lang="de-CH">');
+    expect(exercisesHtml({ file, language: 'de-CH', shuffle: true, colorway: '"><x' })).toContain('<html lang="de-CH">');
+  });
+
   it('keeps text of the pack inside its script', () => {
     const title = '</script><script>alert(1)</script><!--<script> $& "x"';
     const html = exercisesHtml({ file: { ...file, title }, language: 'en-GB', shuffle: false });

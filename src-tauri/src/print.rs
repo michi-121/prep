@@ -21,6 +21,8 @@ pub struct Page {
     /// The pack's, with "auto" settled by the main window.
     pub language: String,
     pub guide: String,
+    /// Settings → look, so the PDF has the app's colours. Always light.
+    pub colorway: String,
 }
 
 struct Job {
@@ -163,7 +165,7 @@ mod tests {
         let printer = Printer::default();
         assert!(printer.page("print-0").is_err());
         let (ready, laid_out) = channel();
-        let page = Page { title: "T".into(), subject: String::new(), language: "de-CH".into(), guide: "# T".into() };
+        let page = Page { title: "T".into(), subject: String::new(), language: "de-CH".into(), guide: "# T".into(), colorway: "plum".into() };
         *printer.job.lock().unwrap() = Some(Job { label: "print-0".into(), page, ready });
 
         assert!(printer.page("overlay").is_err());

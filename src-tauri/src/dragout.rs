@@ -27,11 +27,12 @@ const KEEP: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 /// Stands for what the files would be made from now: another one as soon as
 /// any of it changes. Ask for it before reading the pack, so that files of an
 /// older pack never get the key of a newer one.
-pub fn key(pack: &Path, id: &str, kind: &str, shuffle: bool) -> Result<String, String> {
+pub fn key(pack: &Path, id: &str, kind: &str, shuffle: bool, colorway: &str) -> Result<String, String> {
     let mut hash = DefaultHasher::new();
     (env!("CARGO_PKG_VERSION"), id, kind).hash(&mut hash);
     if kind == FILES {
-        shuffle.hash(&mut hash);
+        // The PDF and the page are in the app's colours.
+        (shuffle, colorway).hash(&mut hash);
     }
     let matters = |path: &str| match kind {
         FILES => path.starts_with("out/") || path == PACK_FILE,
@@ -219,12 +220,13 @@ mod tests {
     fn the_key_changes_with_what_the_files_are_made_from() {
         with_pack(|conn, root, id| {
             let pack = packs::pack_dir(conn, root, id).unwrap();
-            let keys = || (key(&pack, id, FILES, true).unwrap(), key(&pack, id, PACK, true).unwrap());
+            let keys = || (key(&pack, id, FILES, true, "plum").unwrap(), key(&pack, id, PACK, true, "plum").unwrap());
             let (files, whole) = keys();
             assert_eq!(keys(), (files.clone(), whole.clone()));
             assert_ne!(files, whole);
-            assert_ne!(key(&pack, id, FILES, false).unwrap(), files);
-            assert_eq!(key(&pack, id, PACK, false).unwrap(), whole, "it has nothing to do with shuffling");
+            assert_ne!(key(&pack, id, FILES, false, "plum").unwrap(), files);
+            assert_ne!(key(&pack, id, FILES, true, "lagoon").unwrap(), files, "they are in the app's colours");
+            assert_eq!(key(&pack, id, PACK, false, "lagoon").unwrap(), whole, "it has nothing to do with shuffling or colours");
 
             fs::write(pack.join("export/a.pdf"), "x").unwrap();
             assert_eq!(keys(), (files.clone(), whole.clone()));

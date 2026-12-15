@@ -12,7 +12,7 @@ import './styles/preflight.css';
 import './styles/guide.css';
 import './styles/print.css';
 
-import { printPage, printReady } from './lib/app/native';
+import { COLORWAYS, printPage, printReady } from './lib/app/native';
 import { renderGuide } from './lib/pack/markdown';
 import { asApiError } from './lib/store/errors';
 
@@ -34,8 +34,12 @@ function addFooter(title: string): void {
 }
 
 async function show(): Promise<void> {
-  const { title, subject, language, guide } = await printPage();
+  const { title, subject, language, guide, colorway } = await printPage();
   document.title = title;
+  // The app's colours (theme.ts); plum is the plain tokens.
+  if (colorway !== COLORWAYS[0] && (COLORWAYS as readonly string[]).includes(colorway)) {
+    document.documentElement.setAttribute('data-colorway', colorway);
+  }
   if (language !== 'auto') document.documentElement.lang = language;
   document.getElementById('guide')!.innerHTML = renderGuide(guide, language)
     .map((s) => `<section>${s.html}</section>`)

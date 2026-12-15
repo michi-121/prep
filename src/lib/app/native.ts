@@ -200,6 +200,8 @@ export const saveChatFile = (id: string, name: string, text: string, inPack: boo
 /** A Markdown file as a PDF in the pack; null where the print panel takes over. */
 export const saveChatPdf = (id: string, name: string, text: string, language: string) =>
   call<string | null>('save_chat_pdf', { id, name, text, language });
+/** A copy of one of a pack's files, where a native dialog says; false when cancelled. */
+export const saveFileCopy = (id: string, rel: string) => call<boolean>('save_file_copy', { id, rel });
 export const deletePack = (id: string) => call<void>('delete_pack', { id });
 
 /** `path` is the file's place in the pack, like "sources/Notes.pdf"; `modified` is in milliseconds. */
@@ -252,7 +254,7 @@ export const openDroppedPacks = () => call<DroppedPacks>('open_dropped_packs');
 export const openExport = (id: string, rel: string) => call<void>('open_export', { id, rel });
 
 /** For print.html only: what it is to show, and that it is laid out. */
-export type PrintPage = { title: string; subject: string; language: string; guide: string };
+export type PrintPage = { title: string; subject: string; language: string; guide: string; colorway: string };
 export const printPage = () => call<PrintPage>('print_page');
 export const printReady = (problem: string | null) => call<void>('print_ready', { problem });
 

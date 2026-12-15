@@ -15,6 +15,7 @@ import { RunBand, runWords } from '@/components/RunBand';
 import { Presence } from '@/components/motion/Presence';
 import { useCurrentRun, useDataVersion } from '@/lib/app/events';
 import {
+  COLORWAYS,
   deletePack,
   discardPack,
   lastChange,
@@ -367,7 +368,7 @@ export function PackScreen() {
   function fileItems(p: PackRow): HeadItem[] {
     if (!raw) return [];
     const pdf = () => makePdf(p, raw);
-    const html = () => makeHtml(p, raw, settings?.shuffleOptions ?? true);
+    const html = () => makeHtml(p, raw, settings ?? { shuffleOptions: true, colorway: COLORWAYS[0] });
     const items: HeadItem[] = [];
     if (guideText?.trim()) items.push({ label: 'PDF', hint: 'the study guide', run: () => void exportAll([pdf]) });
     if (exercises) items.push({ label: 'HTML', hint: 'the exercises, works offline', run: () => void exportAll([html]) });

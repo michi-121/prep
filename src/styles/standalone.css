@@ -33,3 +33,28 @@ body {
     font-size: 19px;
   }
 }
+
+/* Without a script (engine/static.ts): every card is solved, and its checkbox
+   hides the solutions until "show solution" (its label) is tapped. */
+.page-note {
+  margin: 0 0 14px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--rt-panel-2);
+  color: var(--rt-ink);
+  font-size: 14px;
+}
+.ex-static label.ex-btn {
+  cursor: pointer;
+}
+/* At once: there is nothing to animate from. */
+.ex-static * {
+  transition: none !important;
+}
+.ex-static .ex-reveal:not(:checked) ~ .ex-body :is(.ex-sol, .ex-fix, .ex-model),
+.ex-static .ex-reveal:not(:checked) ~ .ex-explain {
+  display: none;
+}
+.ex-static .ex-reveal:not(:checked) ~ .ex-body .is-solution {
+  outline: none;
+}

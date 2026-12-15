@@ -853,6 +853,11 @@ async fn save_export(app: &AppHandle, id: String, name: String, bytes: Vec<u8>) 
     Ok(saved)
 }
 
+/// The colours chosen in Settings, which PDFs and exported pages take too.
+fn colorway(app: &AppHandle) -> String {
+    app.state::<AppState>().settings.lock().unwrap().colorway.clone()
+}
+
 /// A pack's study guide as a PDF. None where the system's print panel takes over.
 async fn print_guide(
     app: &AppHandle,
@@ -869,7 +874,7 @@ async fn print_guide(
             .ok_or_else(|| "This pack has no study guide.".to_string())
     })
     .await?;
-    let page = print::Page { title, subject, language, guide };
+    let page = print::Page { title, subject, language, guide, colorway: colorway(app) };
     // Without the packs lock: laying out a long guide takes a while.
     off_main(app, move |app| app.state::<AppState>().printer.print(app, page, build_print)).await
 }
@@ -952,7 +957,7 @@ async fn save_chat_pdf(
     main_only(&window)?;
     let name = export::own_name(&name, &text)?;
     let title = name.strip_suffix(".md").ok_or("Only a Markdown file can become a PDF.")?.to_owned();
-    let page = print::Page { title: title.clone(), subject: String::new(), language, guide: text };
+    let page = print::Page { title: title.clone(), subject: String::new(), language, guide: text, colorway: colorway(&app) };
     let printed = off_main(&app, move |app| app.state::<AppState>().printer.print(app, page, build_print)).await?;
     let Some(bytes) = printed else { return Ok(None) };
     let saved = change_packs(&app, move |_, conn, root| {
@@ -961,6 +966,26 @@ async fn save_chat_pdf(
     .await?;
     announce_data_change(&app);
     Ok(Some(saved))
+}
+
+/// A copy of one of a pack's files, where a native dialog says. False when
+/// it was cancelled.
+#[tauri::command]
+async fn save_file_copy(app: AppHandle, window: WebviewWindow, id: String, rel: String) -> Result<bool, String> {
+    main_only(&window)?;
+    let file = on_packs(&app, move |_, conn, root| packs::find_file(&packs::pack_dir(conn, root, &id)?, &rel)).await?;
+    if !file.real.is_file() {
+        return Err("That is not a file.".into());
+    }
+    let name = file.real.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let dialog = app.dialog().file().set_parent(&window).set_title("Save a copy").set_file_name(&name);
+    off_main(&app, move |_| {
+        let Some(to) = dialog.blocking_save_file() else { return Ok(false) };
+        let to = to.into_path().map_err(|e| e.to_string())?;
+        std::fs::copy(&file.real, &to).map_err(|e| format!("Could not save {name}: {e}"))?;
+        Ok(true)
+    })
+    .await
 }
 
 /// The exercises as one web page, which the main window puts together.
@@ -1049,9 +1074,9 @@ struct PackDrag {
 async fn pack_drag(app: AppHandle, window: WebviewWindow, id: String) -> Result<PackDrag, String> {
     main_only(&window)?;
     on_packs(&app, move |app, conn, root| {
-        let Settings { drag_out: kind, shuffle_options: shuffle, .. } =
+        let Settings { drag_out: kind, shuffle_options: shuffle, colorway, .. } =
             app.state::<AppState>().settings.lock().unwrap().clone();
-        let key = dragout::key(&packs::pack_dir(conn, root, &id)?, &id, &kind, shuffle)?;
+        let key = dragout::key(&packs::pack_dir(conn, root, &id)?, &id, &kind, shuffle, &colorway)?;
         let ready = dragout::is_ready(&drag_out_dir(app)?, &key);
         Ok(PackDrag { key, kind, ready })
     })
@@ -2238,6 +2263,7 @@ pub fn run() {
             edit_pack,
             save_chat_file,
             save_chat_pdf,
+            save_file_copy,
             export_html,
             export_cards,
             save_pack_file,

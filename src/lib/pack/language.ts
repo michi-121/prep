@@ -70,6 +70,8 @@ export type UiWords = {
   next: string; newRound: string;
   /** Only in the app: opens the chat about the exercise. */
   ask: string;
+  /** The exported HTML, where a viewer runs no script (a phone's preview). */
+  noScript: string;
 };
 
 const de: UiWords = {
@@ -81,6 +83,7 @@ const de: UiWords = {
   score: (g, m, d, a) => `${g} / ${m} Punkte · ${d}/${a} Aufgaben geprüft`, onlyMistakes: 'Nur Fehler', rubric: 'Eine volle Antwort enthält',
   resetSure: 'Wirklich alles? Nochmals klicken', guideName: 'Lerndoku', exercisesName: 'Übungen',
   next: 'Weiter', newRound: 'Neue Runde', ask: 'Claude fragen',
+  noScript: 'Hier kannst du nur die Lösungen anschauen. Zum Prüfen öffne die Datei in einem Browser (Safari, Chrome …).',
 };
 const en: UiWords = {
   check: 'Check', showSolution: 'Show solution', hideSolution: 'Hide solution', reset: 'Reset', resetAll: 'Reset all',
@@ -91,6 +94,7 @@ const en: UiWords = {
   score: (g, m, d, a) => `${g} / ${m} points · ${d}/${a} exercises checked`, onlyMistakes: 'Mistakes only', rubric: 'A full answer contains',
   resetSure: 'Really all? Click again', guideName: 'Study guide', exercisesName: 'Exercises',
   next: 'Next', newRound: 'New round', ask: 'Ask Claude',
+  noScript: 'This viewer only shows the solutions. To check your answers, open the file in a browser (Safari, Chrome …).',
 };
 const fr: UiWords = {
   check: 'Vérifier', showSolution: 'Afficher la solution', hideSolution: 'Masquer la solution', reset: 'Réinitialiser', resetAll: 'Tout réinitialiser',
@@ -101,6 +105,7 @@ const fr: UiWords = {
   score: (g, m, d, a) => `${g} / ${m} points · ${d}/${a} exercices vérifiés`, onlyMistakes: 'Erreurs seulement', rubric: 'Une réponse complète contient',
   resetSure: 'Vraiment tout ? Clique encore', guideName: 'Guide d’étude', exercisesName: 'Exercices',
   next: 'Suivant', newRound: 'Nouvelle série', ask: 'Demander à Claude',
+  noScript: 'Ici, tu peux seulement voir les solutions. Pour vérifier tes réponses, ouvre le fichier dans un navigateur (Safari, Chrome …).',
 };
 const it: UiWords = {
   check: 'Verifica', showSolution: 'Mostra soluzione', hideSolution: 'Nascondi soluzione', reset: 'Azzera', resetAll: 'Azzera tutto',
@@ -111,6 +116,7 @@ const it: UiWords = {
   score: (g, m, d, a) => `${g} / ${m} punti · ${d}/${a} esercizi verificati`, onlyMistakes: 'Solo errori', rubric: 'Una risposta completa contiene',
   resetSure: 'Davvero tutto? Clicca ancora', guideName: 'Guida di studio', exercisesName: 'Esercizi',
   next: 'Avanti', newRound: 'Nuova serie', ask: 'Chiedi a Claude',
+  noScript: 'Qui puoi solo vedere le soluzioni. Per verificare le risposte, apri il file in un browser (Safari, Chrome …).',
 };
 const es: UiWords = {
   check: 'Comprobar', showSolution: 'Ver solución', hideSolution: 'Ocultar solución', reset: 'Reiniciar', resetAll: 'Reiniciar todo',
@@ -121,6 +127,7 @@ const es: UiWords = {
   score: (g, m, d, a) => `${g} / ${m} puntos · ${d}/${a} ejercicios comprobados`, onlyMistakes: 'Solo errores', rubric: 'Una respuesta completa contiene',
   resetSure: '¿Seguro? Haz clic otra vez', guideName: 'Guía de estudio', exercisesName: 'Ejercicios',
   next: 'Siguiente', newRound: 'Nueva ronda', ask: 'Preguntar a Claude',
+  noScript: 'Aquí solo puedes ver las soluciones. Para comprobar tus respuestas, abre el archivo en un navegador (Safari, Chrome …).',
 };
 const WORDS: Record<Base, UiWords> = { de, en, fr, it, es };
 

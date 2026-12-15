@@ -8,7 +8,15 @@ import { PdfView } from '@/components/PdfView';
 import { pressFile } from '@/lib/app/fileDrag';
 import { decodeText, groupFiles, imageType, isExportedPage, isOpenable, MAX_TEXT, previewOf, shownFile } from '@/lib/app/files';
 import { formatSize, formatWhen } from '@/lib/app/format';
-import { openExport, openFile, readPackFile, revealInFolder, type PackEntry } from '@/lib/app/native';
+import {
+  openExport,
+  openFile,
+  readPackFile,
+  revealInFolder,
+  saveChatPdf,
+  saveFileCopy,
+  type PackEntry,
+} from '@/lib/app/native';
 import { renderGuide } from '@/lib/pack/markdown';
 import { asApiError } from '@/lib/store/errors';
 
@@ -92,10 +100,34 @@ function Preview({ packId, file, language, zoom, page, onPage, onError }: Previe
     // `modified`: it was written again.
   }, [packId, path, modified, readable]);
 
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+
   const perform = (action: Promise<void>) => {
     onError(null);
     action.catch((err) => onError(asApiError(err).message));
   };
+
+  /** Saving takes a while (a PDF is printed) and says how it went. */
+  const save = async (work: () => Promise<string | null>) => {
+    onError(null);
+    setSaid(null);
+    setBusy(true);
+    try {
+      setSaid(await work());
+    } catch (err) {
+      onError(asApiError(err, 'It could not be saved.').message);
+    }
+    setBusy(false);
+  };
+
+  const name = path.split('/').pop() ?? path;
+  const asPdf = () =>
+    save(async () => {
+      const saved = await saveChatPdf(packId, name, decodeText(data!), language);
+      return saved ? `Saved as ${saved}.` : 'Choose PDF in the print window.';
+    });
+  const copy = () => save(async () => ((await saveFileCopy(packId, path)) ? 'Saved.' : null));
 
   return (
     <section className="pp-panel fl-preview" aria-label={path}>
@@ -116,10 +148,23 @@ function Preview({ packId, file, language, zoom, page, onPage, onError }: Previe
             open
           </button>
         )}
+        {kind === 'markdown' && (
+          <button type="button" className="rt-btn rt-btn--sm" disabled={busy || !data} onClick={() => void asPdf()}>
+            save as PDF
+          </button>
+        )}
+        <button type="button" className="rt-btn rt-btn--sm" disabled={busy} onClick={() => void copy()}>
+          save a copy…
+        </button>
         <button type="button" className="rt-btn rt-btn--sm" onClick={() => perform(revealInFolder(packId, path))}>
           show in folder
         </button>
       </div>
+      {said && (
+        <p className="fl-facts" role="status">
+          {said}
+        </p>
+      )}
       {problem ? (
         <div className="rt-empty">{problem}</div>
       ) : !readable ? (

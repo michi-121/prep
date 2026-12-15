@@ -13,6 +13,8 @@ export type PageData = {
   /** The pack's, with "auto" settled. */
   language: string;
   shuffle: boolean;
+  /** Settings → look; on <html> already, as data-colorway. */
+  colorway?: string;
 };
 
 /** How long "Reset all" waits for its second click. */
@@ -21,6 +23,8 @@ const SURE_MS = 3000;
 function start(): void {
   const data = JSON.parse(document.getElementById('prep-data')?.textContent ?? '') as PageData;
   const words = uiWords(data.language);
+  // For viewers without a script (static.ts).
+  document.getElementById('prep-static')?.remove();
 
   const dark = window.matchMedia('(prefers-color-scheme: dark)');
   const stamp = () => document.documentElement.setAttribute('data-theme', dark.matches ? 'dark' : 'light');

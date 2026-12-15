@@ -9,6 +9,7 @@ import {
   getSettings,
   readPackOutputs,
   type HtmlPart,
+  type Settings,
   type PdfPart,
 } from '@/lib/app/native';
 import { settledLanguage, uiWords } from '@/lib/pack/language';
@@ -21,6 +22,9 @@ import { exercisesHtml } from './html';
 
 type Pack = Pick<PackRow, 'id' | 'title' | 'subject' | 'language'>;
 
+/** What of Settings an exported page depends on. */
+export type PageLook = Pick<Settings, 'shuffleOptions' | 'colorway'>;
+
 /** What Rust needs to print the study guide, which it reads itself. */
 export function pdfOf(pack: Pack, raw: RawPack): PdfPart {
   const language = settledLanguage(pack.language, readOutput(raw.exercises, exercisesSchema));
@@ -29,13 +33,13 @@ export function pdfOf(pack: Pack, raw: RawPack): PdfPart {
 }
 
 /** The exercises as a web page; null without any that can be read. */
-export function htmlOf(pack: Pack, raw: RawPack, shuffle: boolean): HtmlPart | null {
+export function htmlOf(pack: Pack, raw: RawPack, look: PageLook): HtmlPart | null {
   const file = readOutput(raw.exercises, exercisesSchema);
   if (!file) return null;
   const language = settledLanguage(pack.language, file);
   return {
     name: `${pack.title} – ${uiWords(language).exercisesName}`,
-    html: exercisesHtml({ file, language, shuffle }),
+    html: exercisesHtml({ file, language, shuffle: look.shuffleOptions, colorway: look.colorway }),
   };
 }
 
@@ -45,8 +49,8 @@ export function makePdf(pack: Pack, raw: RawPack): Promise<string | null> {
 }
 
 /** Resolves to its place in the pack. */
-export async function makeHtml(pack: Pack, raw: RawPack, shuffle: boolean): Promise<string> {
-  const page = htmlOf(pack, raw, shuffle);
+export async function makeHtml(pack: Pack, raw: RawPack, look: PageLook): Promise<string> {
+  const page = htmlOf(pack, raw, look);
   if (!page) throw new Error('This pack has no exercises that can be exported.');
   return exportHtml(pack.id, page.name, page.html);
 }
@@ -68,7 +72,7 @@ export async function autoExport(packId: string): Promise<void> {
   const jobs: Promise<unknown>[] = [];
   // Elsewhere a print panel would open by itself.
   if (wanted?.guide && raw.guide?.trim() && info.platform === 'windows') jobs.push(makePdf(pack, raw));
-  if (wanted?.exercises) jobs.push(makeHtml(pack, raw, settings.shuffleOptions));
+  if (wanted?.exercises) jobs.push(makeHtml(pack, raw, settings));
   for (const job of await Promise.allSettled(jobs)) {
     if (job.status === 'rejected') console.error('Export when ready:', job.reason);
   }
