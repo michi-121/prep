@@ -1128,6 +1128,40 @@
 .nx {
   margin: 0 0 26px;
 }
+.nx__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 10px;
+}
+.nx__head > :first-child {
+  flex: 1 1 320px;
+}
+.pp-page .nx__head .rt-label {
+  margin-bottom: 2px;
+}
+.pp-page .nx__about {
+  max-width: none;
+  margin: 0;
+  font-size: 13px;
+  color: var(--rt-ink-soft);
+}
+.nx__away {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.nx__why {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  width: 104px;
+  font-size: 13px;
+  color: var(--rt-ink-soft);
+}
 .pp-page .nx__list {
   display: block;
   margin: 0;
@@ -1163,7 +1197,7 @@
 }
 .nx__pack {
   flex-shrink: 0;
-  max-width: 45%;
+  max-width: 36%;
   overflow: hidden;
   font-size: 13px;
   color: var(--rt-ink-soft);

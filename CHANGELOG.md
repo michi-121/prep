@@ -2,6 +2,14 @@
 
 All notable changes to Prep. Newest first. Each release: Added / Changed / Fixed / Removed, one line per change a user would notice.
 
+## [2.3.0] — 2026-12-31
+### Added
+- "Practise next" can be put away: "Not today" hides it until tomorrow, "Turn off" for good. Settings → Packs brings it back.
+### Changed
+- "Practise next" says what it is, and each topic says how it went instead of only showing a coloured dot.
+### Fixed
+- The app's icon is gone from the title bar, as it was meant to be.
+
 ## [2.2.1] — 2026-12-30
 ### Fixed
 - Files tab: picking a file no longer makes the page jump and flicker when it is scrolled down.

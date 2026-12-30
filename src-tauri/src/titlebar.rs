@@ -59,6 +59,28 @@ mod windows {
         fn SetWindowThemeAttribute(hwnd: *mut c_void, what: i32, value: *const c_void, size: u32) -> i32;
     }
 
+    #[link(name = "user32")]
+    extern "system" {
+        fn SendMessageW(hwnd: *mut c_void, message: u32, wparam: usize, lparam: isize) -> isize;
+    }
+    const WM_GETICON: u32 = 0x7f;
+    const WM_SETICON: u32 = 0x80;
+    const ICON_SMALL: usize = 0;
+
+    /// Windows hides the icon only once the bar is drawn again, which a new
+    /// icon brings about: so it is taken away and the same one put back. The
+    /// window keeps it for the taskbar.
+    fn redraw_icon(hwnd: *mut c_void) {
+        // SAFETY: messages to a live window of ours, with the handle it gave.
+        unsafe {
+            let icon = SendMessageW(hwnd, WM_GETICON, ICON_SMALL, 0);
+            if icon != 0 {
+                SendMessageW(hwnd, WM_SETICON, ICON_SMALL, 0);
+                SendMessageW(hwnd, WM_SETICON, ICON_SMALL, icon);
+            }
+        }
+    }
+
     fn set(hwnd: *mut c_void, what: u32, value: u32) {
         // SAFETY: a live window of ours, and a pointer to the four bytes named.
         unsafe { DwmSetWindowAttribute(hwnd, what, (&raw const value).cast(), 4) };
@@ -73,6 +95,7 @@ mod windows {
         let options = [hide, hide]; // flags, mask
         // SAFETY: as above, with the eight bytes of a WTA_OPTIONS.
         unsafe { SetWindowThemeAttribute(hwnd, WTA_NONCLIENT, (&raw const options).cast(), 8) };
+        redraw_icon(hwnd);
     }
 }
 

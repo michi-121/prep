@@ -619,6 +619,17 @@ export function SettingsScreen() {
         <Row label="Shuffle answers" hint="Multiple-choice options in a new order each time.">
           <Switch label="Shuffle answers" on={s.shuffleOptions} onChange={(v) => void patch({ shuffleOptions: v })} />
         </Row>
+        <Row
+          label="Show “practise next”"
+          find="weak topics suggestions wrong library hide"
+          hint="Above your packs: the topics you haven’t got right yet, from packs you started."
+        >
+          <Switch
+            label="Show “practise next”"
+            on={s.practiseNext}
+            onChange={(v) => void patch({ practiseNext: v, practiseHiddenOn: '' })}
+          />
+        </Row>
         <Row label="Start in exam mode" hint="Shows a timer, and solutions only after you check your answer.">
           <Switch label="Start in exam mode" on={s.examMode} onChange={(v) => void patch({ examMode: v })} />
         </Row>

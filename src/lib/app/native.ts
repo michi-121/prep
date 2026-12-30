@@ -85,6 +85,9 @@ export type Settings = {
   librarySort: Sort;
   /** The subjects folded up in it (library.ts, Group's key). */
   libraryFolded: string[];
+  /** "Practise next" above the packs, and the day it was put away for (YYYYMMDD, or ""). */
+  practiseNext: boolean;
+  practiseHiddenOn: string;
   // data
   /** Where packs are; null is Documents/Prep. Chosen in a native dialog, never typed. */
   packsDir: string | null;

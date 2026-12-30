@@ -98,6 +98,10 @@ pub struct Settings {
     pub library_sort: String,
     /// The subjects that are folded up in it.
     pub library_folded: Vec<String>,
+    /// "Practise next" above the packs, and the day it was put away for
+    /// (YYYYMMDD, or empty).
+    pub practise_next: bool,
+    pub practise_hidden_on: String,
     // --- data ---
     /// The packs folder; None is Documents/Prep. Only a native folder dialog
     /// sets this.
@@ -163,6 +167,8 @@ impl Default for Settings {
             doc_wide: false,
             library_sort: "exam".into(),
             library_folded: Vec::new(),
+            practise_next: true,
+            practise_hidden_on: String::new(),
             packs_dir: None,
             auto_backup: true,
             backups_kept: 2,
@@ -265,6 +271,9 @@ impl Settings {
         // A subject has 100 characters at most.
         self.library_folded.retain(|s| s.chars().count() <= 100);
         self.library_folded.truncate(200);
+        if self.practise_hidden_on.len() != 8 || !self.practise_hidden_on.bytes().all(|b| b.is_ascii_digit()) {
+            self.practise_hidden_on = String::new();
+        }
         self.packs_dir = self.packs_dir.filter(|p| !p.trim().is_empty());
         // Data is always backed up. Older versions could turn it off.
         self.auto_backup = true;
@@ -358,6 +367,15 @@ pub fn store(app: &AppHandle, settings: &Settings) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn practise_next_shows_until_it_is_put_away() {
+        let old: Settings = serde_json::from_str("{}").unwrap();
+        assert!(old.practise_next && old.practise_hidden_on.is_empty());
+        let day = |d: &str| Settings { practise_hidden_on: d.into(), ..Settings::default() }.sanitized().practise_hidden_on;
+        assert_eq!(day("20261230"), "20261230");
+        assert_eq!(day("tomorrow"), "");
+    }
 
     #[test]
     fn the_defaults_are_already_clean() {
