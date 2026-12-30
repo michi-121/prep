@@ -75,6 +75,7 @@ Claude integration in `docs/RUNNER.md`, the pack files in
 - No `window.confirm/prompt`: use `ask` from `src/components/Dialogs.tsx`.
 - Motion: Settings → Motion full / calm / off (`data-motion` on `<html>`), as Flashcards. Never make input wait for an animation. What can appear and disappear goes through `Presence` (`src/components/motion/`), never `{open && …}`: React would take it away with no exit. Check motion in the app, stopped halfway (a wrong CSS rule turns an animation off without an error).
 - Title bar: the native one, in the page's background (`titlebar.rs`, the same file in Dash, Lingo, Flashcards and Prep; Windows 11 only). The page sends the colour (`tintTitleBar in src/lib/app/theme.ts`), because only it knows its theme, and again whenever Windows switches light/dark.
+- Taskbar icon: Windows keeps the picture it stored for a program after an update replaced it, so the first run of a version asks it to read the new one (`taskicon.rs`, the same file in all five apps). `SHChangeNotify` or `WM_SETICON` alone did nothing; `SHUpdateImageW` did.
 - What the library shows of each pack is in `src/lib/app/looks.ts`: a pack is read again only when it changed, so pass the pack's id to `announceDataChange` when only its practice changed. Dates are picked with `src/components/DateField.tsx`, never `<input type="date">`.
 - Identifier `com.michi-121.prep`, publisher `michi-121` since 2.0.0. Version 1.1.0 (branch `last-old-id`, `moving.rs`) is the last with the old ones: it copies the data here, and only it knows the old name. `latest.json` on every release stays that of v1.1.0 (release.yml), so older installs always go through it; this version's updater reads `update.json`. Never change either again without the same kind of move.
 - Hotkey default `CommandOrControl+Alt+P` (Dash, Lingo and Flashcards own Ctrl+Shift+Space, Ctrl+Shift+L and Ctrl+Alt+F; on Swiss keyboards AltGr = Ctrl+Alt, and AltGr+P types nothing).
@@ -87,7 +88,7 @@ Run dev builds under another identifier so they never use the real packs, settin
 ## Releasing
 As Flashcards: add the version's section to `CHANGELOG.md` (`## [X.Y.Z] — YYYY-MM-DD`, Added / Changed / Fixed / Removed, written for users, checked against `git log --no-merges <last tag>..HEAD`), bump the three versions, commit, tag `vX.Y.Z`, push the tag. `.github/workflows/release.yml` (copied from Flashcards) builds Windows x64 + macOS arm64/x64, signs for the updater, publishes. Updater key: `%USERPROFILE%\.tauri\prep-updater.key` and `.password` (create with `npx tauri signer generate -w %USERPROFILE%\.tauri\prep-updater.key`; never in the repo), repo secrets `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`, public key in `plugins.updater.pubkey`.
 
-After it is published, point the download page (404canvas.ch/projects/prep) at it: in the 404canvas repo, `private/release-prep.json` (version, the three asset URLs, the SHA-256 from the release's `.sha256` files), run its tests, commit "release: Prep vX.Y.Z", push. Before every push here, look for anything private in what changed.
+The download page (404canvas.ch/projects/prep) shows the newest published release by itself. Before every push here, look for anything private in what changed.
 
 ## Only the owner can do
 - Install and sign in to Claude Code on this computer (`claude`, then `/login`); Prep uses that login.

@@ -25,14 +25,14 @@ describe('practiseNext', () => {
     expect(list[0].pack.title).toBe('Maths');
   });
 
-  it('leaves out exams that are over and undated packs never tried', () => {
+  it('leaves out exams that are over and packs never started, whatever their date', () => {
     const packs = [
       entry('Over', '2026-12-29', [weak('O1', 'wrong')]),
       entry('Put away', null, [weak('P1', 'none')], false),
       entry('Going', null, [weak('G1', 'partly')]),
       entry('Today', '2026-12-30', [weak('T1', 'none')], false),
     ];
-    expect(ids(practiseNext(packs, 4, today))).toEqual(['T1', 'G1']);
+    expect(ids(practiseNext(packs, 4, today))).toEqual(['G1']);
   });
 
   it('takes at most two from a pack, and no more than asked for', () => {

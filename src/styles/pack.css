@@ -465,7 +465,8 @@
 .fl-list {
   position: sticky;
   top: 14px;
-  max-height: calc(100vh - 28px);
+  /* Less the page's lower edge: else its end pushes the list up. */
+  max-height: calc(100vh - 92px);
   overflow-y: auto;
 }
 .fl-group + .fl-group {

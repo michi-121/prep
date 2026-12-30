@@ -22,6 +22,7 @@ mod settings;
 mod share;
 mod site;
 mod tabs;
+mod taskicon;
 mod titlebar;
 mod tree;
 
@@ -2421,6 +2422,9 @@ pub fn run() {
             let want = sync_login_item(&handle, prefs.autostart);
             let running = handle.package_info().version.to_string();
             let show = shows_window_at_start(std::env::args().any(|a| a == AUTOSTART_FLAG), &prefs.last_run_version, &running);
+            if prefs.last_run_version != running {
+                taskicon::refresh(app.config().product_name.as_deref());
+            }
             if prefs.autostart != Some(want) || prefs.last_run_version != running {
                 prefs.autostart = Some(want);
                 prefs.last_run_version = running;

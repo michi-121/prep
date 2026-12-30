@@ -9,7 +9,9 @@ import { LockedPdf, openPdf } from '@/lib/app/pdf';
 const MAX_SIDE = 4000;
 const THUMB = 76;
 
-function PdfPage({ doc, page, width }: { doc: PDFDocumentProxy; page: number; width: number }) {
+type PageProps = { doc: PDFDocumentProxy; page: number; width: number; onShown?: () => void };
+
+function PdfPage({ doc, page, width, onShown }: PageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -26,18 +28,22 @@ function PdfPage({ doc, page, width }: { doc: PDFDocumentProxy; page: number; wi
         const viewport = found.getViewport({ scale: Math.min(wanted, MAX_SIDE / Math.max(size.width, size.height)) });
         canvas.current.width = Math.round(viewport.width);
         canvas.current.height = Math.round(viewport.height);
+        onShown?.();
         task = found.render({ canvas: canvas.current, viewport });
         await task.promise;
       } catch {
         // Also when it was cancelled, but then nobody is looking any more.
-        if (current) setFailed(true);
+        if (current) {
+          setFailed(true);
+          onShown?.();
+        }
       }
     })();
     return () => {
       current = false;
       task?.cancel();
     };
-  }, [doc, page, width]);
+  }, [doc, page, width, onShown]);
 
   return (
     <>
@@ -81,9 +87,11 @@ type Props = {
   /** The page to show, from 1. A link may name one the file doesn't have. */
   page: number;
   onPage: (page: number) => void;
+  /** It has its height, or can't be shown. */
+  onShown?: () => void;
 };
 
-export function PdfView({ data, zoom, page: wanted, onPage: setPage }: Props) {
+export function PdfView({ data, zoom, page: wanted, onPage: setPage, onShown }: Props) {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [error, setError] = useState<string | null>(null);
   const page = doc ? Math.min(Math.max(wanted, 1), doc.numPages) : wanted;
@@ -118,6 +126,10 @@ export function PdfView({ data, zoom, page: wanted, onPage: setPage }: Props) {
     return () => watch.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (error) onShown?.();
+  }, [error, onShown]);
+
   if (error) return <div className="rt-empty">{error}</div>;
   return (
     <div className="pdf">
@@ -131,7 +143,7 @@ export function PdfView({ data, zoom, page: wanted, onPage: setPage }: Props) {
       <div ref={main} className="pdf-main">
         {doc && width > 0 ? (
           <div className="pdf-scroll">
-            <PdfPage doc={doc} page={page} width={Math.round((width * zoom) / 100)} />
+            <PdfPage doc={doc} page={page} width={Math.round((width * zoom) / 100)} onShown={onShown} />
           </div>
         ) : (
            <div className="pp-skel" style={{ height: 320 }} />

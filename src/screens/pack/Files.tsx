@@ -1,7 +1,7 @@
 // Every file of a pack, by folder, and a look into the one picked. They can be
 // dragged out of the window.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { JsonTree } from '@/components/JsonTree';
 import { PdfView } from '@/components/PdfView';
@@ -22,14 +22,14 @@ import { asApiError } from '@/lib/store/errors';
 
 import { followAnchor } from './Guide';
 
-function Picture({ data, path }: { data: ArrayBuffer; path: string }) {
+function Picture({ data, path, onShown }: { data: ArrayBuffer; path: string; onShown: () => void }) {
   const [url, setUrl] = useState('');
   useEffect(() => {
     const made = URL.createObjectURL(new Blob([data], { type: imageType(path) }));
     setUrl(made);
     return () => URL.revokeObjectURL(made);
   }, [data, path]);
-  return url && <img className="fl-image" src={url} alt="" />;
+  return url && <img className="fl-image" src={url} alt="" onLoad={onShown} onError={onShown} />;
 }
 
 function Markdown({ text, language }: { text: string; language: string }) {
@@ -52,16 +52,26 @@ function Json({ text }: { text: string }) {
 /** Of a PDF. */
 type PageProps = { page: number; onPage: (page: number) => void };
 
-type ContentProps = PageProps & { path: string; data: ArrayBuffer; language: string; zoom: number };
+type ContentProps = PageProps & {
+  path: string;
+  data: ArrayBuffer;
+  language: string;
+  zoom: number;
+  /** It has its height. */
+  onShown: () => void;
+};
 
-function Content({ path, data, language, zoom, page, onPage }: ContentProps) {
+function Content({ path, data, language, zoom, page, onPage, onShown }: ContentProps) {
   const kind = previewOf(path);
   const text = useMemo(() => (kind === 'pdf' || kind === 'image' ? '' : decodeText(data)), [kind, data]);
+  useLayoutEffect(() => {
+    if (kind !== 'pdf' && kind !== 'image') onShown();
+  }, [kind, onShown]);
   switch (kind) {
     case 'pdf':
-      return <PdfView data={data} zoom={zoom} page={page} onPage={onPage} />;
+      return <PdfView data={data} zoom={zoom} page={page} onPage={onPage} onShown={onShown} />;
     case 'image':
-      return <Picture data={data} path={path} />;
+      return <Picture data={data} path={path} onShown={onShown} />;
     case 'markdown':
       return <Markdown text={text} language={language} />;
     case 'json':
@@ -77,9 +87,10 @@ type PreviewProps = PageProps & {
   language: string;
   zoom: number;
   onError: (message: string | null) => void;
+  onShown: () => void;
 };
 
-function Preview({ packId, file, language, zoom, page, onPage, onError }: PreviewProps) {
+function Preview({ packId, file, language, zoom, page, onPage, onError, onShown }: PreviewProps) {
   const { path, size, modified } = file;
   const kind = previewOf(path);
   const tooLong = kind !== 'pdf' && kind !== 'image' && size > MAX_TEXT;
@@ -99,6 +110,11 @@ function Preview({ packId, file, language, zoom, page, onPage, onError }: Previe
     };
     // `modified`: it was written again.
   }, [packId, path, modified, readable]);
+
+  // A message instead of the file.
+  useLayoutEffect(() => {
+    if (problem || !readable) onShown();
+  }, [problem, readable, onShown]);
 
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
@@ -173,7 +189,15 @@ function Preview({ packId, file, language, zoom, page, onPage, onError }: Previe
         </div>
       ) : data ? (
         <div className={`fl-content${kind === 'pdf' ? '' : ' is-zoomed'}`}>
-          <Content path={path} data={data} language={language} zoom={zoom} page={page} onPage={onPage} />
+          <Content
+            path={path}
+            data={data}
+            language={language}
+            zoom={zoom}
+            page={page}
+            onPage={onPage}
+            onShown={onShown}
+          />
         </div>
       ) : (
         <div className="pp-skel pp-loading" style={{ height: 200 }} />
@@ -181,6 +205,9 @@ function Preview({ packId, file, language, zoom, page, onPage, onError }: Previe
     </section>
   );
 }
+
+/** Where the list sticks: `top` of `.fl-list` in pack.css. */
+const STICKS_AT = 14;
 
 type Props = PageProps & {
   packId: string;
@@ -198,10 +225,36 @@ type Props = PageProps & {
 export function Files({ packId, files, language, zoom, since, picked, onPick, page, onPage, onError }: Props) {
   const groups = groupFiles(files);
   const file = shownFile(files, picked);
+  const box = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLElement>(null);
+
+  // Until the next file is there the page keeps its height. Shorter for a
+  // moment, the browser would scroll it up, and the list with it.
+  const pick = (path: string) => {
+    const el = box.current;
+    if (el && path !== file?.path) {
+      // One read halfway down is left at its beginning, where the list sticks.
+      const past = STICKS_AT - el.getBoundingClientRect().top;
+      el.style.minHeight = `${el.offsetHeight}px`;
+      if (past > 0 && list.current && getComputedStyle(list.current).position === 'sticky') {
+        window.scrollBy({ top: -past, behavior: 'instant' });
+      }
+    }
+    onPick(path);
+  };
+  const shown = useCallback(() => {
+    const el = box.current;
+    if (!el?.style.minHeight) return;
+    // Room for a short one to stay where the page is now.
+    const below = document.documentElement.scrollHeight - (el.getBoundingClientRect().bottom + window.scrollY);
+    const needed = window.innerHeight - below - el.getBoundingClientRect().top;
+    el.style.minHeight = window.scrollY > 0 ? `${Math.ceil(needed)}px` : '';
+  }, []);
+
   if (!file) return <div className="rt-empty">This pack has no files.</div>;
   return (
-    <div className="fl">
-      <nav className="fl-list" aria-label="Files">
+    <div ref={box} className="fl">
+      <nav ref={list} className="fl-list" aria-label="Files">
         {groups.map((group) => (
           <div key={group.title} className="fl-group">
             <div className="rt-label">{group.title}</div>
@@ -214,7 +267,7 @@ export function Files({ packId, files, language, zoom, since, picked, onPick, pa
                   className={`fl-file${f.path === file.path ? ' is-current' : ''}`}
                   aria-current={f.path === file.path ? 'true' : undefined}
                   title={`${f.path}\n\nOpen it, or drag it onto the desktop or another app`}
-                  onClick={() => onPick(f.path)}
+                  onClick={() => pick(f.path)}
                   onPointerDown={(e) =>
                     pressFile(e, packId, f.path, (err) => onError(asApiError(err, 'Could not drag the file out.').message))
                   }
@@ -237,6 +290,7 @@ export function Files({ packId, files, language, zoom, since, picked, onPick, pa
         page={page}
         onPage={onPage}
         onError={onError}
+        onShown={shown}
       />
     </div>
   );

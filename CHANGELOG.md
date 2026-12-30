@@ -2,6 +2,12 @@
 
 All notable changes to Prep. Newest first. Each release: Added / Changed / Fixed / Removed, one line per change a user would notice.
 
+## [2.2.1] — 2026-12-30
+### Fixed
+- Files tab: picking a file no longer makes the page jump and flicker when it is scrolled down.
+- "Practise next" only suggests exercises from packs you have started.
+- After an update Windows shows the new icon in the taskbar, not the old one it had stored.
+
 ## [2.2.0] — 2026-12-30
 ### Added
 - "Practise next" above your packs: the objectives that need it most, nearest exam first. Click one to go to its exercise.

@@ -1,5 +1,7 @@
-// "Practise next": the objectives that need it most, over all packs. The
-// nearest exam first, and within it what went wrong before what wasn't tried.
+// "Practise next": the objectives that need it most, over the packs that have
+// been started. The nearest exam first, and within it what went wrong before
+// what wasn't tried. A pack never opened to practise is not nagged about, even
+// with its exam today: its tile shows the date.
 
 import { examDay } from '@/lib/app/format';
 
@@ -30,8 +32,7 @@ export function practiseNext<P extends { examDate: string | null }>(
 ): NextUp<P>[] {
   const all = packs.flatMap(({ pack, weak, started }) => {
     const day = examDay(pack.examDate, today);
-    // Over, or put away without a date and never tried.
-    if (day?.past || (!day && !started)) return [];
+    if (day?.past || !started) return [];
     return weak.map((w) => ({ ...w, pack, at: (day?.days ?? NO_EXAM) + LATER[w.tone] }));
   });
   const taken = new Map<P, number>();
