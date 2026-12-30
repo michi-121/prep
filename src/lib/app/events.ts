@@ -3,7 +3,7 @@
 
 import { emit, listen } from '@tauri-apps/api/event';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { currentRun, type CurrentRun, type Settings } from './native';
 
@@ -17,15 +17,16 @@ function label(): string {
   }
 }
 
-export function announceDataChange(): void {
-  void emit(DATA_CHANGED, { from: label() }).catch(() => {});
+/** `pack`: only what was practised in this one changed. */
+export function announceDataChange(pack?: string): void {
+  void emit(DATA_CHANGED, { from: label(), pack }).catch(() => {});
 }
 
 /** Runs `cb` when another window or Rust changed the data. */
-export function onDataChanged(cb: () => void): () => void {
+export function onDataChanged(cb: (pack?: string) => void): () => void {
   const me = label();
-  const off = listen<{ from: string }>(DATA_CHANGED, (e) => {
-    if (e.payload?.from !== me) cb();
+  const off = listen<{ from: string; pack?: string }>(DATA_CHANGED, (e) => {
+    if (e.payload?.from !== me) cb(e.payload?.pack);
   });
   return () => void off.then((f) => f()).catch(() => {});
 }
@@ -35,6 +36,21 @@ export function useDataVersion(): number {
   const [version, setVersion] = useState(0);
   useEffect(() => onDataChanged(() => setVersion((v) => v + 1)), []);
   return version;
+}
+
+/** As useDataVersion, for each pack: one pack's change leaves the others' as it is. */
+export function usePackVersions(): (id: string) => string {
+  const [versions, setVersions] = useState<{ all: number; one: Record<string, number> }>({ all: 0, one: {} });
+  useEffect(
+    () =>
+      onDataChanged((pack) =>
+        setVersions(({ all, one }) =>
+          pack === undefined ? { all: all + 1, one } : { all, one: { ...one, [pack]: (one[pack] ?? 0) + 1 } },
+        ),
+      ),
+    [],
+  );
+  return useCallback((id) => `${versions.all}.${versions.one[id] ?? 0}`, [versions]);
 }
 
 /** The run going on, kept current; null when there is none. */

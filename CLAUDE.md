@@ -23,7 +23,7 @@ Claude integration in `docs/RUNNER.md`, the pack files in
 - `cargo test --manifest-path src-tauri/Cargo.toml` — Rust unit tests (needs `dist/`; `mkdir dist` if missing).
 - `npm run tauri:build` — local installer in `src-tauri/target/release/bundle/`.
 - `npm run spike -- [--lang en-GB] [--terms none] [--repair]` — one real run of the CLI on the fixture's sources, outside the app (M0).
-- Icon: `node scripts/make-icon.mjs` (also the tray's, `src-tauri/tray.png`), `npx tauri icon app-icon.png`, then delete everything in `src-tauri/icons/` except the five files `tauri.conf.json` lists.
+- Icon: drawn in `app-icon.svg`, the tray's in `src-tauri/tray.svg` (`npx tauri icon src-tauri/tray.svg -p 64 -o <temp>`, copied to `src-tauri/tray.png`): `npx tauri icon app-icon.svg`, then delete everything in `src-tauri/icons/` except the five files `tauri.conf.json` lists.
 
 ## Layout
 - `src/lib/pack/` — **the contract** (done, tested): `schema.ts` zod schemas of every pack file, `grade.ts` grading/solutions/number parsing, `calc.ts` safe arithmetic for `calc` fields, `language.ts` languages, directives and the exercise UI words, `validate.ts` `checkPack()` (the check after each run; its errors go back to Claude).
@@ -74,6 +74,8 @@ Claude integration in `docs/RUNNER.md`, the pack files in
 - Schema changes: add `src-tauri/schema/00N_*.sql`, list it in `db.rs` MIGRATIONS and `src/lib/store/testDb.ts`. Never edit a shipped step.
 - No `window.confirm/prompt`: use `ask` from `src/components/Dialogs.tsx`.
 - Motion: Settings → Motion full / calm / off (`data-motion` on `<html>`), as Flashcards. Never make input wait for an animation. What can appear and disappear goes through `Presence` (`src/components/motion/`), never `{open && …}`: React would take it away with no exit. Check motion in the app, stopped halfway (a wrong CSS rule turns an animation off without an error).
+- Title bar: the native one, in the page's background (`titlebar.rs`, the same file in Dash, Lingo, Flashcards and Prep; Windows 11 only). The page sends the colour (`tintTitleBar in src/lib/app/theme.ts`), because only it knows its theme, and again whenever Windows switches light/dark.
+- What the library shows of each pack is in `src/lib/app/looks.ts`: a pack is read again only when it changed, so pass the pack's id to `announceDataChange` when only its practice changed. Dates are picked with `src/components/DateField.tsx`, never `<input type="date">`.
 - Identifier `com.michi-121.prep`, publisher `michi-121` since 2.0.0. Version 1.1.0 (branch `last-old-id`, `moving.rs`) is the last with the old ones: it copies the data here, and only it knows the old name. `latest.json` on every release stays that of v1.1.0 (release.yml), so older installs always go through it; this version's updater reads `update.json`. Never change either again without the same kind of move.
 - Hotkey default `CommandOrControl+Alt+P` (Dash, Lingo and Flashcards own Ctrl+Shift+Space, Ctrl+Shift+L and Ctrl+Alt+F; on Swiss keyboards AltGr = Ctrl+Alt, and AltGr+P types nothing).
 - Version lives in three places: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`. The release job refuses a tag that does not match all three.

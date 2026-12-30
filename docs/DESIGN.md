@@ -17,7 +17,7 @@ files and change as little as possible.
 | `src/components/WhatsNew.tsx`, `lib/app/changelog.ts`, `background.ts`, `theme.ts`, `hotkey.ts`, `events.ts`, `settings.tsx` | same | names |
 | `src/screens/Settings.tsx` (`Section`, `Row`, `Switch`, `NumberField`, choice chips) | same | Prep's sections |
 | `src/overlay/Overlay.tsx` (frame, header, fit, open/close animation, MemoryRouter) | same | Prep's modes |
-| `scripts/make-icon.mjs` | same | Prep's glyph |
+| `app-icon.svg` | same | Prep's glyph |
 | `src-tauri/src/lib.rs` (windows, nav guard, tray, hotkey, overlay fit, updater, login item, `print_to_pdf`, `open_link`), `settings.rs`, `db.rs` | same | Prep's commands; see PLAN |
 
 ## Colour
@@ -189,5 +189,5 @@ accent underline, over whatever highlight it is in.
 - Never make input wait for an animation.
 
 ## Icon
-A small stack of two sheets, the top one with a check mark, plum on paper; tray icon a
-monochrome version. `scripts/make-icon.mjs` like Flashcards'.
+A graduation cap in light lines on a dark tile, the tassel in the accent (`app-icon.svg`); the
+tray's is the cap alone in one colour (`src-tauri/tray.svg`).

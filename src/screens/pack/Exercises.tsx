@@ -106,7 +106,7 @@ export function Exercises({
     flush.current = () => [...waiting.keys()].forEach(save);
     /** The event reaches only the other window. */
     const saved = () => {
-      announceDataChange();
+      announceDataChange(packId);
       now.current.onSaved();
     };
 

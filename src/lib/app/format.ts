@@ -23,6 +23,8 @@ export type ExamDay = {
   /** Less than three days away. */
   soon: boolean;
   past: boolean;
+  /** Until then; below 0 once it is over. */
+  days: number;
 };
 
 /** How far away an exam is; null without a date or with one that does not exist. */
@@ -37,7 +39,7 @@ export function examDay(date: string | null, today = new Date()): ExamDay | null
   const days = Math.round((exam - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86_400_000);
   const count = (n: number) => (n === 1 ? '1 day' : `${n} days`);
   const text = days === 0 ? 'today' : days === 1 ? 'tomorrow' : days > 0 ? `in ${count(days)}` : `${count(-days)} ago`;
-  return { text, soon: days >= 0 && days < 3, past: days < 0 };
+  return { text, soon: days >= 0 && days < 3, past: days < 0, days };
 }
 
 /** 402 → "6:42", 3723 → "1:02:03" */

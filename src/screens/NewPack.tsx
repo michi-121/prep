@@ -5,6 +5,7 @@
 import { addTransitionType, startTransition, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
+import { DateField } from '@/components/DateField';
 import { Choice, LanguageSelect, TermsSelect } from '@/components/Fields';
 import { IconChevronLeft, IconClose, IconPlus } from '@/components/Icons';
 import { FileTree } from '@/components/FileTree';
@@ -361,19 +362,11 @@ function Form({ settings }: { settings: Settings }) {
               <p className="rt-small">about {AMOUNT_ANSWERS[draft.amount ?? settings.exerciseAmount]} answers to give</p>
             </div>
           )}
-          <label className="rt-field">
-            <span className="rt-field__label">
-              exam date <span className="rt-small">optional</span>
-            </span>
-            <input
-              className="rt-input np-date"
-              type="date"
-              // Four digits for the year, or typing allows six.
-              max="9999-12-31"
-              value={draft.examDate ?? ''}
-              onChange={(e) => change({ examDate: e.target.value })}
-            />
-          </label>
+          <DateField
+            label="exam date"
+            value={draft.examDate ?? ''}
+            onChange={(examDate) => change({ examDate })}
+          />
         </div>
         <label className="rt-field">
           <span className="rt-field__label">

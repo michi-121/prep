@@ -21,13 +21,12 @@ function Frame({ size, children }: { size: number; children: ReactNode }) {
   );
 }
 
-/** Two sheets, the top one checked — the app. */
+/** A graduation cap: the app, as on its icon (app-icon.svg). */
 export function IconPack({ size = 20 }: { size?: number }) {
   return (
     <Frame size={size}>
-      <rect x="4" y="6" width="12" height="15" rx="2" />
-      <path d="M8 3h10a2 2 0 0 1 2 2v12" />
-      <path d="m7.5 13.5 2 2 3.5-4" />
+      <path d="m12 5 9.5 4.7L12 14.5 2.5 9.7z" />
+      <path d="M6.5 12.2v3.9c2.9 2.5 8.1 2.5 11 0v-3.9M21.5 9.7v5.8" />
     </Frame>
   );
 }
@@ -95,6 +94,15 @@ export function IconClose({ size = 14 }: { size?: number }) {
   return (
     <Frame size={size}>
       <path d="M6 6l12 12M18 6L6 18" />
+    </Frame>
+  );
+}
+
+export function IconCalendar({ size = 16 }: { size?: number }) {
+  return (
+    <Frame size={size}>
+      <rect x="4" y="5" width="16" height="16" rx="2.5" />
+      <path d="M4 10h16M8.5 3v4M15.5 3v4" />
     </Frame>
   );
 }

@@ -2,6 +2,16 @@
 
 All notable changes to Prep. Newest first. Each release: Added / Changed / Fixed / Removed, one line per change a user would notice.
 
+## [2.2.0] — 2026-12-30
+### Added
+- "Practise next" above your packs: the objectives that need it most, nearest exam first. Click one to go to its exercise.
+### Changed
+- A calendar of Prep's own for the exam date, also with the arrow keys.
+- A new icon.
+- On Windows 11 the title bar has the app's own colour, light or dark, without the icon and name.
+- The library stays quick with many packs: after an answer only that pack is read again.
+- Uses less disk space: browser parts it never needed are no longer downloaded.
+
 ## [2.1.0] — 2026-12-15
 
 ### Added

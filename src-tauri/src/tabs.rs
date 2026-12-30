@@ -36,7 +36,7 @@ const LABEL: &str = "browser";
 /// All that its window may call. It never starts anything with Claude by
 /// itself: that goes through the main window, as events.
 const COMMANDS: &[&str] =
-    &["get_settings", "tabs_state", "tabs_new", "tabs_select", "tabs_close", "tabs_go", "tabs_move", "tabs_panel", "tabs_ready"];
+    &["get_settings", "tabs_state", "tabs_new", "tabs_select", "tabs_close", "tabs_go", "tabs_move", "tabs_panel", "tabs_ready", "tint_title_bar"];
 /// The tabs and the address bar above the page, and the chat beside it.
 const BAR: f64 = 92.0;
 const PANEL: f64 = 380.0;
@@ -767,7 +767,7 @@ mod tests {
     #[test]
     fn the_window_may_call_little() {
         assert!(is_browser(LABEL) && !is_browser(MAIN));
-        assert!(may_call("tabs_go") && may_call("get_settings"));
+        assert!(may_call("tabs_go") && may_call("get_settings") && may_call("tint_title_bar"));
         for other in ["tabs_show", "tabs_follow", "site_get", "site_open", "site_ask", "db_select", "save_settings", "start_run"] {
             assert!(!may_call(other), "{other}");
         }

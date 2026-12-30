@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 
+import { DateField } from '@/components/DateField';
 import { Presence } from '@/components/motion/Presence';
 import { tabStops } from '@/lib/app/focus';
 import { editPack } from '@/lib/app/native';
@@ -103,18 +104,7 @@ export function EditDialog({ pack, open, onClose }: Props) {
             ))}
           </datalist>
         </label>
-        <label className="rt-field">
-          <span className="rt-field__label">
-            exam date <span className="rt-small">optional</span>
-          </span>
-          <input
-            className="rt-input np-date"
-            type="date"
-            max="9999-12-31"
-            value={examDate}
-            onChange={(e) => setExamDate(e.target.value)}
-          />
-        </label>
+        <DateField label="exam date" value={examDate} onChange={setExamDate} inline />
         <p className="rt-small dlg__info">
           The guide, exercises and scores stay as they are, and so does the folder’s name. To change the language, use
           “Change language…”.

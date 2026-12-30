@@ -111,7 +111,7 @@ export function Practise({ pack, settings, ready, menu, closeMenu, hidden, guide
         setCheckedAt(at);
         setGot((n) => n + results.reduce((sum, r) => sum + r.got, 0));
         saveCheck(pack.id, item.ex, results, answers)
-          .then(announceDataChange)
+          .then(() => announceDataChange(pack.id))
           .catch((err) => setError(asApiError(err, 'Your answer could not be saved.').message));
       },
       onNext: () => setAt((n) => n + 1),

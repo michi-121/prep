@@ -959,10 +959,216 @@
   height: 17px;
   accent-color: var(--pp-accent);
 }
-.pp-page .np-date {
+
+/* ---------- a date to pick (components/DateField.tsx) ---------- */
+.df {
+  position: relative;
+}
+.pp-page .df__button,
+.dlg .df__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   width: auto;
-  padding: 4px 10px;
+  min-width: 210px;
+  padding: 5px 12px;
   font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.df__button svg {
+  flex-shrink: 0;
+  color: var(--rt-ink-faint);
+}
+.df__button.is-empty {
+  color: var(--rt-ink-faint);
+}
+.df__float {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+}
+.df__float.is-up {
+  --pop-from: 6px;
+  top: auto;
+  bottom: calc(100% - 22px);
+}
+.df__float.is-end {
+  right: 0;
+  left: auto;
+}
+.df__cal {
+  width: 268px;
+  padding: 12px;
+  border: 1px solid var(--pp-line-strong);
+  border-radius: var(--pp-radius);
+  background: var(--rt-panel);
+  user-select: none;
+}
+.df__float .df__cal {
+  box-shadow: var(--lift-hi);
+}
+.fx-fold__in > .df__cal {
+  margin-top: 8px;
+}
+.df__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.df__month {
+  font-size: 14px;
+  font-weight: 600;
+}
+.df__turn,
+.df__day,
+.df__act {
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--rt-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.df__turn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--rt-ink-soft);
+}
+:is(.df__turn, .df__day, .df__act):hover:not(:disabled) {
+  background: var(--pp-track);
+}
+:is(.df__turn, .df__day, .df__act):focus-visible {
+  outline: 2px solid var(--pp-accent);
+  outline-offset: -2px;
+}
+.df__week,
+.df__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  justify-items: center;
+}
+.df__week {
+  padding: 4px 0;
+  font-size: 11.5px;
+  color: var(--rt-ink-faint);
+}
+/* Six weeks whatever the month, so nothing below jumps. */
+.df__days {
+  min-height: 202px;
+  overflow: hidden;
+}
+.df__day {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.df__day.is-past {
+  color: var(--rt-ink-faint);
+}
+.df__day.is-today {
+  font-weight: 600;
+  color: var(--rt-ink);
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+.df__day.is-picked,
+.df__day.is-picked:hover {
+  background: var(--pp-accent) !important;
+  color: var(--rt-hl);
+  font-weight: 600;
+  text-decoration-color: currentColor;
+}
+.df__foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pp-line);
+}
+.df__act {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.df__act.is-quiet {
+  color: var(--rt-ink-soft);
+}
+.df__act:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@keyframes df-turn {
+  from {
+    opacity: 0;
+    translate: var(--turn-from, 0) 0;
+  }
+}
+.df__grid[data-from] {
+  animation: df-turn 0.22s var(--ease-out) backwards;
+}
+.df__grid[data-from='right'] {
+  --turn-from: 18px;
+}
+.df__grid[data-from='left'] {
+  --turn-from: -18px;
+}
+:root[data-motion='calm'] .df__grid[data-from] {
+  --turn-from: 0;
+}
+
+/* ---------- practise next (screens/PractiseNext.tsx) ---------- */
+.nx {
+  margin: 0 0 26px;
+}
+.pp-page .nx__list {
+  display: block;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+.pp-page .nx__list li {
+  margin: 0;
+}
+.rt-page.pp-page a.nx__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  border: none;
+  color: var(--rt-ink);
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.rt-page.pp-page a.nx__row:hover {
+  background: var(--pp-track);
+}
+.nx__row .cv-dot {
+  flex-shrink: 0;
+  margin: 0;
+}
+.nx__what {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx__pack {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--rt-ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .np-wishes {
   resize: vertical;

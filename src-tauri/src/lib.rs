@@ -22,6 +22,7 @@ mod settings;
 mod share;
 mod site;
 mod tabs;
+mod titlebar;
 mod tree;
 
 use std::path::{Path, PathBuf};
@@ -105,10 +106,11 @@ struct AppState {
 /// WebView2 environment, which refuses windows asking for different options.
 /// wry's defaults, plus WebView2's occlusion throttling turned off: a panel
 /// shown over the main window was taken for covered and froze on the first
-/// frame of its entrance. Hidden windows are still throttled. Unused off
-/// Windows.
+/// frame of its entrance. Hidden windows are still throttled. No
+/// component downloads either (ad filter, speech recognition, some 40 MB per
+/// app): these windows show only the app's own pages. Unused off Windows.
 const BROWSER_ARGS: &str =
-    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows";
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-component-update";
 
 /// The app's own pages only. In dev that is the Vite server; in a build it is
 /// Tauri's asset protocol (tauri://localhost on macOS, http(s)://tauri.localhost
@@ -469,7 +471,7 @@ fn cancel_current(app: &AppHandle) {
     });
 }
 
-/// Black and see-through (scripts/make-icon.mjs), or white for a dark taskbar.
+/// Black and see-through (tray.svg), or white for a dark taskbar.
 fn tray_icon(white: bool) -> tauri::Result<Image<'static>> {
     let icon = Image::from_bytes(include_bytes!("../tray.png"))?;
     let mut rgba = icon.rgba().to_vec();
@@ -2244,6 +2246,7 @@ pub fn run() {
     #[cfg(not(windows))]
     let builder = builder.plugin(tauri_plugin_notification::init());
     let commands: Box<dyn Fn(tauri::ipc::Invoke<Wry>) -> bool + Send + Sync> = Box::new(tauri::generate_handler![
+            titlebar::tint_title_bar,
             db_select,
             db_batch,
             backup_now,

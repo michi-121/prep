@@ -40,29 +40,26 @@ import {
   type Group,
   type Sort,
 } from '@/lib/app/library';
+import { isMade, useLooks, type Look } from '@/lib/app/looks';
 import { takeDropped, useFileDrop } from '@/lib/app/materials';
 import {
   movePacksFolder,
   openDroppedPacks,
   openPackFile,
   openPacksFolder,
-  readPackOutputs,
   type CurrentRun,
   type Settings,
 } from '@/lib/app/native';
 import { usePackDrag } from '@/lib/app/packDrag';
 import { prepareDrag } from '@/lib/export/drag';
 import { useSettings } from '@/lib/app/settings';
-import { coverageRows } from '@/lib/pack/coverage';
-import { glance, type Glance } from '@/lib/pack/glance';
-import { fileScore, type Tone } from '@/lib/pack/results';
-import { coverageSchema, exercisesSchema } from '@/lib/pack/schema';
-import { readOutput, type RawPack } from '@/lib/pack/validate';
+import { practiseNext } from '@/lib/pack/next';
 import { asApiError } from '@/lib/store/errors';
 import { filePack, listFolders, makeFolder, removeFolder, renameFolder, type Folder } from '@/lib/store/folders';
 import { listPacks, type PackRow } from '@/lib/store/packs';
-import { loadPractice } from '@/lib/store/practice';
 import { latestRuns, packState, type PackState, type RunRow } from '@/lib/store/runs';
+
+import { PractiseNext } from './PractiseNext';
 
 /** How long the pointer rests on a pack before its files are made, in ms: not
     for every one it passes. */
@@ -81,28 +78,6 @@ function position(live: CurrentRun | null): string {
   if (!live || live.tasks.length === 0) return '';
   const done = live.tasks.filter((t) => t.status === 'completed').length;
   return ` ${Math.min(done + 1, live.tasks.length)}/${live.tasks.length}`;
-}
-
-/** What a tile shows of a pack's files and of how its exercises went. */
-type Look = {
-  top: Glance | null;
-  /** null without exercises. */
-  score: { got: number; all: number } | null;
-  /** How each objective went. */
-  objectives: Tone[];
-};
-
-async function lookAt(packId: string, raw: RawPack): Promise<Look> {
-  const exercises = readOutput(raw.exercises, exercisesSchema);
-  const coverage = readOutput(raw.coverage, coverageSchema);
-  // Without it, as if nothing was checked.
-  const saved = exercises ? await loadPractice(packId, exercises).catch(() => new Map()) : new Map();
-  return {
-    top: raw.guide?.trim() ? glance(raw.guide) : null,
-    score: exercises && fileScore(exercises, saved),
-    objectives:
-      exercises && coverage ? coverageRows(coverage, new Set(), exercises, saved).objectives.map((o) => o.tone) : [],
-  };
 }
 
 /** The score as a bar, and a dot for each objective. Nothing is shown before anything was made. */
@@ -139,7 +114,8 @@ type StackProps = {
   place?: string;
   run: RunRow | undefined;
   live: CurrentRun | null;
-  version: number;
+  /** Not read yet, or nothing to read. */
+  look: Look | undefined;
   /** It wasn't there when the library was last shown. */
   isNew: boolean;
   dragged: boolean;
@@ -148,25 +124,11 @@ type StackProps = {
   onRest: () => void;
 };
 
-function PackStack({ pack, place, run, live, version, isNew, dragged, onPress, onRest }: StackProps) {
-  const [look, setLook] = useState<Look | null>(null);
+function PackStack({ pack, place, run, live, look, isNew, dragged, onPress, onRest }: StackProps) {
   const rest = useRef(0);
   useEffect(() => () => window.clearTimeout(rest.current), []);
-  const ready = pack.status === 'ready' || pack.status === 'review';
+  const ready = isMade(pack);
   const state = packState(pack.status, run);
-
-  useEffect(() => {
-    if (!ready) return setLook(null);
-    let current = true;
-    readPackOutputs(pack.id)
-      .then((raw) => lookAt(pack.id, raw))
-      .then((found) => current && setLook(found))
-      // Its title is on the sheet.
-      .catch(() => current && setLook(null));
-    return () => {
-      current = false;
-    };
-  }, [pack.id, ready, version]);
 
   const top = look?.top;
   const looks = [
@@ -327,6 +289,17 @@ export function Library() {
   /** Why the packs can't be read; gone once they can. */
   const [unread, setUnread] = useState<string | null>(null);
   const version = useDataVersion();
+  const looks = useLooks(packs);
+  const next = useMemo(
+    () =>
+      practiseNext(
+        (packs ?? []).flatMap((pack) => {
+          const look = looks.get(pack.id);
+          return look && isMade(pack) ? [{ pack, ...look }] : [];
+        }),
+      ),
+    [packs, looks],
+  );
   const live = useCurrentRun();
   const claude = useClaudeStatus();
   const needsSetup =
@@ -451,8 +424,7 @@ export function Library() {
 
   /** So a drag out of the window needs no wait. Not whole packs: they can be large. */
   function makeReady(pack: PackRow) {
-    const made = pack.status === 'ready' || pack.status === 'review';
-    if (settings?.dragOut !== 'files' || !made || live?.packId === pack.id) return;
+    if (settings?.dragOut !== 'files' || !isMade(pack) || live?.packId === pack.id) return;
     // A drag says what is wrong.
     prepareDrag(pack.id).catch(() => {});
   }
@@ -500,7 +472,7 @@ export function Library() {
         place={place}
         run={runs.get(p.id)}
         live={live?.packId === p.id ? live : null}
-        version={version}
+        look={looks.get(p.id)}
         isNew={fresh.has(p.id)}
         dragged={drag?.packId === p.id}
         onPress={(e) => press(e, p.id)}
@@ -639,6 +611,7 @@ export function Library() {
           </button>
         </div>
       )}
+      {!isSearching && !folder && <PractiseNext list={next} />}
       {packs && !isSearching && !folder && folders.length > 0 && (
         <section className="pk-folders" aria-label="Folders">
           <div className="rt-label">folders</div>

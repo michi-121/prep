@@ -25,9 +25,9 @@ describe('examDay', () => {
   });
 
   it('is soon in the last days before the exam, not after it', () => {
-    expect(examDay('2026-11-30', today)).toEqual({ text: 'in 2 days', soon: true, past: false });
+    expect(examDay('2026-11-30', today)).toEqual({ text: 'in 2 days', soon: true, past: false, days: 2 });
     expect(examDay('2026-12-01', today)?.soon).toBe(false);
-    expect(examDay('2026-11-27', today)).toEqual({ text: '1 day ago', soon: false, past: true });
+    expect(examDay('2026-11-27', today)).toEqual({ text: '1 day ago', soon: false, past: true, days: -1 });
   });
 
   it('is nothing without a real date', () => {
