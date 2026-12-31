@@ -2,9 +2,10 @@
 // was filled in is kept while the window lives, so a look at Settings or the
 // library loses nothing. "Make pack" saves the pack and queues its first run.
 
-import { addTransitionType, startTransition, useEffect, useId, useRef, useState } from 'react';
+import { addTransitionType, startTransition, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
+import { Suggest } from '@/components/Suggest';
 import { DateField } from '@/components/DateField';
 import { Choice, LanguageSelect, TermsSelect } from '@/components/Fields';
 import { IconChevronLeft, IconClose, IconPlus } from '@/components/Icons';
@@ -118,7 +119,6 @@ function FileRow({
 function Form({ settings }: { settings: Settings }) {
   const navigate = useNavigate();
   const folder = folderIn(useSearchParams()[0]);
-  const id = useId();
   const { files, pdfs, problems, adding, tree } = useMaterials();
   const imports = useImportCount();
   const [draft, setDraft] = useState(kept);
@@ -275,19 +275,14 @@ function Form({ settings }: { settings: Settings }) {
         </label>
         <label className="rt-field">
           <span className="rt-field__label">subject</span>
-          <input
+          <Suggest
             className="rt-input"
             maxLength={100}
-            list={`${id}-subjects`}
+            options={subjects}
             placeholder="e.g. W&G"
             value={draft.subject ?? ''}
-            onChange={(e) => change({ subject: e.target.value })}
+            onValue={(subject) => change({ subject })}
           />
-          <datalist id={`${id}-subjects`}>
-            {subjects.map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
         </label>
       </section>
 

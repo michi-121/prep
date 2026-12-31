@@ -24,20 +24,19 @@ body {
   color: var(--rt-on-gold);
 }
 
-/* Scrollbar — squared off, to match the borders */
-::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-::-webkit-scrollbar-track {
-  background: var(--rt-scroll-track);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--rt-scroll-thumb);
-  border: 2px solid var(--rt-ink);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--rt-gold);
+/* The colours of controls.css. */
+:root {
+  --ctl-bar: rgba(var(--rt-ink-rgb), 0.2);
+  --ctl-bar-on: rgba(var(--rt-ink-rgb), 0.38);
+  --ctl-text: var(--rt-ink);
+  --ctl-soft: var(--rt-ink-soft);
+  --ctl-panel: var(--rt-panel);
+  --ctl-line: var(--pp-line-strong);
+  --ctl-line-soft: var(--pp-line);
+  --ctl-hover: var(--rt-panel-2);
+  --ctl-accent: var(--pp-accent);
+  --ctl-accent-soft: var(--pp-accent-soft);
+  --ctl-shadow: rgba(0, 0, 0, 0.4);
 }
 
 /* Every tap is a tap: no wait to see whether a double-tap zoom follows, and

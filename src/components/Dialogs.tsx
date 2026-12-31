@@ -2,8 +2,9 @@
 // macOS does not reliably show. `ask.confirm()` / `ask.prompt()` return
 // promises; <DialogHost/> (mounted once per window) draws them.
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
+import { Suggest } from '@/components/Suggest';
 import { Presence } from './motion/Presence';
 
 type ConfirmOptions = {
@@ -38,7 +39,6 @@ export function DialogHost() {
   /** null while there is none; the one answered last still shows while it goes. */
   const [req, setReq] = useState<Request | null>(null);
   const [text, setText] = useState('');
-  const optionsId = useId();
   const okRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -85,20 +85,15 @@ export function DialogHost() {
         <p className="dlg__msg">{shown.message}</p>
         {shown.kind === 'prompt' && (
           <>
-            <input
+            <Suggest
               ref={inputRef}
               className="rt-input"
               aria-label={shown.message}
-              list={shown.options.length > 0 ? optionsId : undefined}
+              options={shown.options}
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onValue={setText}
               onKeyDown={(e) => e.key === 'Enter' && close(true)}
             />
-            <datalist id={optionsId}>
-              {shown.options.map((option) => (
-                <option key={option} value={option} />
-              ))}
-            </datalist>
           </>
         )}
         <div className="rt-btnrow dlg__actions">

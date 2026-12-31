@@ -657,8 +657,6 @@ button.ct-about:hover {
 .ct-list,
 .ct-pick__list,
 .ct-input {
-  scrollbar-color: var(--rt-scroll-thumb) transparent;
-  scrollbar-width: thin;
 }
 /* Its links lead to the pack: the sources of the answer. */
 .rt-page.pp-page .ct-answer a:not([class]) {

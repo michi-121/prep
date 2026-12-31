@@ -156,7 +156,8 @@ span.fx-appear {
     box-shadow 0.15s ease,
     transform 0.14s var(--ease-out);
 }
-.rt-page.pp-page .rt-btn:active:not(:disabled) {
+/* Not one that opens a menu: its words would go soft for a moment, which looks like a nudge. */
+.rt-page.pp-page .rt-btn:not([aria-haspopup]):active:not(:disabled) {
   transform: scale(0.96);
 }
 

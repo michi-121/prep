@@ -1,0 +1,234 @@
+/* What the system would draw by itself, in the app's own look: scrollbars,
+   dropdowns, suggestion lists. The same file in Dash, Lingo, Flashcards, Prep
+   and QuickSpace; each app gives the --ctl-* colours.
+
+   A dropdown stays a real <select>: keys, typing to find and screen readers
+   work as always. Where a system can't restyle one (`base-select`), it keeps
+   the system's own list. */
+
+/* ---------- scrollbars ----------
+   A slim rounded bar with air around it. No `scrollbar-width` or
+   `scrollbar-color` beside it: Chromium then ignores all of this. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: transparent;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar-thumb {
+  min-width: 36px;
+  min-height: 36px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--ctl-bar) content-box;
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--ctl-bar-on);
+}
+
+/* ---------- number fields: no little arrows ---------- */
+input[type='number'] {
+  appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+/* ---------- dropdowns ---------- */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    padding-inline-end: 30px !important;
+  }
+  /* Over the end of the words, on the field's own ground: a long name fades out
+     before the arrow instead of pushing it away. */
+  select::picker-icon {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 30px;
+    background: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238c8780' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 10px center;
+    background-repeat: no-repeat;
+    mask-image: linear-gradient(to right, transparent, #000 6px);
+  }
+  select:open::picker-icon {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238c8780' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m18 15-6-6-6 6'/%3E%3C/svg%3E");
+  }
+  ::picker(select) {
+    box-sizing: border-box;
+    width: max-content;
+    min-width: max(anchor-size(self-inline), 120px);
+    max-width: min(460px, calc(100vw - 16px));
+    max-height: min(340px, calc(100vh - 16px));
+    margin: 5px 0;
+    position-try-fallbacks:
+      block-start span-inline-end,
+      block-end span-inline-start,
+      block-start span-inline-start,
+      --ctl-low;
+    padding: 5px;
+    overflow: hidden auto;
+    border: 1px solid var(--ctl-line);
+    border-radius: 12px;
+    background: var(--ctl-panel);
+    color: var(--ctl-text);
+    box-shadow: 0 12px 32px -10px var(--ctl-shadow);
+    font-size: 13.5px;
+    font-weight: 400;
+    text-align: left;
+    /* The rules for ::-webkit-scrollbar don't reach in here. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--ctl-bar) transparent;
+    opacity: 0;
+    translate: 0 -5px;
+    transition:
+      opacity 0.14s ease,
+      translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+      overlay 0.18s allow-discrete,
+      display 0.18s allow-discrete;
+  }
+  select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -5px;
+    }
+  }
+  /* Fits nowhere in full: under the field, as high as there is room. */
+  @position-try --ctl-low {
+    position-area: block-end span-inline-end;
+    max-height: calc(100% - 10px);
+  }
+  /* A small window: only as high as there is room beside the field. */
+  @media (max-height: 420px) {
+    ::picker(select) {
+      max-height: calc(100% - 10px);
+    }
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 0;
+    padding: 7px 10px;
+    border-radius: 8px;
+    outline: none !important;
+    background: transparent;
+    color: inherit;
+    font-weight: 400;
+    line-height: 1.35;
+    white-space: normal;
+    cursor: pointer;
+  }
+  select option:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--ctl-hover);
+  }
+  select option:checked {
+    background: var(--ctl-accent-soft);
+    color: var(--ctl-accent);
+    font-weight: 500;
+  }
+  select option:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--ctl-line);
+  }
+  select option:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  /* The tick stands at the end, so the names line up. */
+  select option::checkmark {
+    content: '';
+    order: 1;
+    flex: none;
+    width: 5px;
+    height: 9px;
+    margin: -3px 3px 0 0;
+    border: solid currentColor;
+    border-width: 0 1.75px 1.75px 0;
+    rotate: 45deg;
+  }
+  select option:not(:checked)::checkmark {
+    visibility: hidden;
+  }
+  /* A group: its name small above what is in it. */
+  select optgroup {
+    padding: 0 0 0 6px;
+    color: var(--ctl-soft);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  select optgroup + optgroup {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--ctl-line-soft);
+  }
+  select optgroup option {
+    margin-inline-start: -6px;
+    color: var(--ctl-text);
+    font-size: 13.5px;
+  }
+  select optgroup option:checked {
+    color: var(--ctl-accent);
+  }
+}
+
+/* ---------- suggestions under a text field (components/Suggest.tsx) ---------- */
+.sug {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-height: 260px;
+  margin: 0;
+  padding: 5px;
+  overflow: hidden auto;
+  border: 1px solid var(--ctl-line);
+  border-radius: 12px;
+  background: var(--ctl-panel);
+  color: var(--ctl-text);
+  box-shadow: 0 12px 32px -10px var(--ctl-shadow);
+  font-size: 13.5px;
+  list-style: none;
+}
+.sug:popover-open {
+  animation: sug-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes sug-in {
+  from {
+    opacity: 0;
+    translate: 0 -5px;
+  }
+}
+.sug > li {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.sug > li:hover,
+.sug > li[aria-selected='true'] {
+  background: var(--ctl-hover);
+}

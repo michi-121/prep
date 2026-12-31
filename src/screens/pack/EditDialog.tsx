@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 
+import { Suggest } from '@/components/Suggest';
 import { DateField } from '@/components/DateField';
 import { Presence } from '@/components/motion/Presence';
 import { tabStops } from '@/lib/app/focus';
@@ -91,18 +92,7 @@ export function EditDialog({ pack, open, onClose }: Props) {
           <span className="rt-field__label">
             subject <span className="rt-small">optional</span>
           </span>
-          <input
-            className="rt-input"
-            maxLength={100}
-            list={`${id}-subjects`}
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-          />
-          <datalist id={`${id}-subjects`}>
-            {subjects.map((s) => (
-              <option key={s} value={s} />
-            ))}
-          </datalist>
+          <Suggest className="rt-input" maxLength={100} options={subjects} value={subject} onValue={setSubject} />
         </label>
         <DateField label="exam date" value={examDate} onChange={setExamDate} inline />
         <p className="rt-small dlg__info">

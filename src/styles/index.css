@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './preflight.css';
 @import './globals.css';
+@import './controls.css';
 @import './base.css';
 @import './components.css';
 @import './guide.css';

@@ -2,6 +2,14 @@
 
 All notable changes to Prep. Newest first. Each release: Added / Changed / Fixed / Removed, one line per change a user would notice.
 
+## [2.3.1] — 2026-12-31
+### Changed
+- Every dropdown opens in the app's own look, also in the exercises, the chat and the overlay. So do the subject suggestions.
+- Scrollbars are slim and rounded, the same in all windows and in the app's colours.
+
+### Fixed
+- The button that opens a menu at the top of a page no longer seems to nudge when pressed.
+
 ## [2.3.0] — 2026-12-31
 ### Added
 - "Practise next" can be put away: "Not today" hides it until tomorrow, "Turn off" for good. Settings → Packs brings it back.

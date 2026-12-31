@@ -405,7 +405,6 @@ html.overlay body {
   width: 248px;
   max-height: 340px;
   overflow-y: auto;
-  scrollbar-width: thin;
   box-sizing: border-box;
   padding: 5px;
   border: 1px solid var(--pp-line-strong);
@@ -506,7 +505,6 @@ html.overlay body {
   /* The next question comes in from the side. */
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: thin;
   box-sizing: border-box;
   padding: 10px 12px;
 }
@@ -727,7 +725,6 @@ html.overlay body {
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
   padding: 12px;
 }
 /* It has the focus whenever nothing else here does, for the arrow keys. A ring
