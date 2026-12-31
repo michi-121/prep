@@ -87,7 +87,7 @@ export function DateField({ label, value, onChange, inline = false }: Props) {
         <IconCalendar />
         {day ? formatDate(value) : 'pick a day'}
       </button>
-      <Presence when={open} motion={inline ? 'fold' : 'pop'} className={inline ? undefined : `df__float${place.up ? ' is-up' : ''}${place.end ? ' is-end' : ''}`}>
+      <Presence when={open} motion={inline ? 'fold' : 'drop'} className={inline ? undefined : `df__float${place.up ? ' is-up' : ''}${place.end ? ' is-end' : ''}`}>
         <Calendar
           label={label}
           value={value}

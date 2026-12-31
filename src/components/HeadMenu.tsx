@@ -76,7 +76,7 @@ export function HeadMenu({ label, face, items, busy = false, disabled = false, e
           </>
         )}
       </button>
-      <Presence when={open} motion="pop" className="xm-menu" role="menu" aria-label={label}>
+      <Presence when={open} motion="drop" className="xm-menu" role="menu" aria-label={label}>
           {items.map((item, i) => (
             <Fragment key={item.label}>
             {item.line && i > 0 && <div className="xm-line" role="separator" />}

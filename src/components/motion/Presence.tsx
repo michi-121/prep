@@ -57,7 +57,7 @@ export function usePresence<T>(
  * How it comes and goes (motion.css): "pop" for what floats, "fold" makes
  * room for itself, "own" has its own rules for data-state.
  */
-type Motion = 'pop' | 'fold' | 'own';
+type Motion = 'pop' | 'drop' | 'fold' | 'own';
 
 type Props<T> = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   when: T | Nothing;

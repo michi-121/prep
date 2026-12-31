@@ -12,7 +12,7 @@ import { Find } from '@/components/Find';
 import { Presence } from '@/components/motion/Presence';
 import { IconChevronLeft } from '@/components/Icons';
 import Link from '@/components/Link';
-import { UpdateNotes } from '@/components/WhatsNew';
+import { ReleaseHistory, UpdateNotes } from '@/components/WhatsNew';
 import { latestUpdate, onUpdate } from '@/lib/app/background';
 import { parseGroups } from '@/lib/app/changelog';
 import { paidBy } from '@/lib/app/claudePays';
@@ -64,6 +64,13 @@ function Section({ id, tab, title, children }: { id?: string; tab: Tab; title: s
       </div>
     </section>
   );
+}
+
+/** Something with a layout of its own, found by the words in `find`. */
+function Block({ find, children }: { find: string; children: ReactNode }) {
+  const { words } = useContext(Shown);
+  const section = useContext(InSection);
+  return fits(words, section, find) ? <div className="set-block">{children}</div> : null;
 }
 
 /** `find`: more words it is found by. */
@@ -804,6 +811,9 @@ export function SettingsScreen() {
           </div>
         )}
         {noteFor('update')}
+        <Block find="release history changelog what's new older versions">
+          <ReleaseHistory version={info?.version ?? ''} />
+        </Block>
         {noteFor('system')}
       </Section>
       </div>

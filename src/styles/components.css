@@ -608,7 +608,7 @@
 .pp-news__count {
   margin-left: auto;
 }
-.pp-news__toggle + .pp-news__groups {
+.pp-news__toggle ~ .fx-fold .pp-news__groups {
   padding: 6px 0 4px 24px;
 }
 .pp-news__groups {
@@ -669,6 +669,31 @@
   margin-top: 12px;
   box-shadow: none;
   background: var(--rt-panel-2);
+}
+/* The release history in Settings: part of its panel, not a card on it. */
+.pp-page .set-body .set-block > .pp-news--all {
+  display: flex;
+  gap: 8px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: 8px 0 0;
+  box-shadow: none;
+  animation: none;
+}
+.pp-news__scroll {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+.pp-news__here {
+  border-radius: 999px;
+  background: var(--pp-accent-soft);
+  padding: 0 8px;
+  color: var(--pp-accent);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 20px;
 }
 .pp-news__foot {
   margin: 0;

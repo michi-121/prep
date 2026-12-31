@@ -551,8 +551,6 @@ button.ct-about:hover {
   font-size: 12.5px;
 }
 .ct-pick {
-  --pop-from: 8px;
-  transform-origin: 20% 100%;
   position: absolute;
   z-index: 5;
   right: 0;

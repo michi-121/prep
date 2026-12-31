@@ -7,7 +7,7 @@
 // changes") that open on a click, so a long way behind stays readable.
 
 import changelogText from '../../CHANGELOG.md?raw';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { changesSince, parseChangelog, parseGroups, plainLine, type ChangeGroup } from '@/lib/app/changelog';
 import { appInfo, markVersionSeen } from '@/lib/app/native';
@@ -15,13 +15,14 @@ import { useSettings } from '@/lib/app/settings';
 import { IconChevronRight } from './Icons';
 import { Presence } from './motion/Presence';
 
+const RELEASES = parseChangelog(changelogText);
+
 type Version = { version: string; date?: string; groups: ChangeGroup[] };
 
 export function WhatsNew() {
   const { settings } = useSettings();
   const [running, setRunning] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
-  const entries = useMemo(() => parseChangelog(changelogText), []);
 
   useEffect(() => {
     appInfo()
@@ -37,7 +38,7 @@ export function WhatsNew() {
   }, [running, seen]);
 
   // Seen by the time it goes, so what it showed is kept (Presence).
-  const news = running && seen && !dismissed ? changesSince(entries, seen, running) : [];
+  const news = running && seen && !dismissed ? changesSince(RELEASES, seen, running) : [];
   return (
     <Presence when={running && news.length > 0 && { running, seen, news }} motion="fold">
       {(shown) => (
@@ -104,10 +105,27 @@ export function UpdateNotes({ missed, current }: { missed: { version: string; no
   );
 }
 
-/** The newest version open, older ones folded to a line each. */
-function Versions({ entries }: { entries: Version[] }) {
-  const [open, setOpen] = useState<Set<string>>(() => new Set([entries[0]?.version]));
-  const several = entries.length > 1;
+/** Every release so far, in Settings beside the update check: a line each that opens. */
+export function ReleaseHistory({ version }: { version: string }) {
+  return (
+    <section className="pp-news pp-news--all" aria-labelledby="history-title">
+      <div>
+        <h3 id="history-title" className="set-row__label">
+          Release history
+        </h3>
+        <p className="rt-small rt-ink-faint">What each version brought, newest first.</p>
+      </div>
+      <div className="pp-news__scroll">
+        <Versions entries={RELEASES} installed={version} />
+      </div>
+    </section>
+  );
+}
+
+/** The newest version open, older ones folded to a line each. With `installed` (the history) all folded. */
+function Versions({ entries, installed }: { entries: Version[]; installed?: string }) {
+  const [open, setOpen] = useState<Set<string>>(() => new Set(installed === undefined ? [entries[0]?.version] : []));
+  const several = entries.length > 1 || installed !== undefined;
   return (
     <div className="pp-news__versions">
       {entries.map((entry) => {
@@ -132,6 +150,7 @@ function Versions({ entries }: { entries: Version[] }) {
                 <IconChevronRight size={14} />
                 <span className="pp-news__vnum">{entry.version}</span>
                 {entry.date && <span className="pp-news__date">{formatDate(entry.date)}</span>}
+                {entry.version === installed && <span className="pp-news__here">installed</span>}
                 {!isOpen && <span className="pp-news__count">{count === 1 ? '1 change' : `${count} changes`}</span>}
               </button>
             )}

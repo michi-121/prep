@@ -2,6 +2,13 @@
 
 All notable changes to Prep. Newest first. Each release: Added / Changed / Fixed / Removed, one line per change a user would notice.
 
+## [2.4.0] — 2026-12-31
+### Added
+- Settings has the release history beside the update check: every version so far, each opening to what it brought.
+### Fixed
+- Lists that drop down from a button unroll with their words standing still. Before, the words slid down, or up on closing, and looked bolder for a moment.
+- Changes under an opened version are set in, as they were meant to be.
+
 ## [2.3.1] — 2026-12-31
 ### Changed
 - Every dropdown opens in the app's own look, also in the exercises, the chat and the overlay. So do the subject suggestions.

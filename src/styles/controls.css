@@ -43,6 +43,44 @@ input[type='number']::-webkit-outer-spin-button {
   appearance: none;
 }
 
+/* ---------- lists that drop down ----------
+   They unroll, and their words stand still: moving, growing or fading a list
+   makes its words travel or go soft for a moment. The cut is a number of our
+   own, so the list is drawn as it stands and not moved about as a picture.
+   data-state as in Presence; `is-up` for one that opens upwards. */
+@property --ctl-cut {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes ctl-drop-in {
+  from {
+    --ctl-cut: 1;
+  }
+}
+@keyframes ctl-drop-out {
+  to {
+    --ctl-cut: 1;
+  }
+}
+.fx-drop:not([data-state='still']) {
+  clip-path: inset(-40px -40px calc(var(--ctl-cut) * 100% - (1 - var(--ctl-cut)) * 40px) -40px);
+  animation: ctl-drop-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.fx-drop.is-up:not([data-state='still']) {
+  clip-path: inset(calc(var(--ctl-cut) * 100% - (1 - var(--ctl-cut)) * 40px) -40px -40px -40px);
+}
+.fx-drop[data-state='out'] {
+  animation: ctl-drop-out 0.13s ease-in forwards;
+}
+
+/* The arrow on the button turns at once: while it turns slowly, the list over it
+   is drawn as a picture of its own, and its words come out bolder. */
+[aria-haspopup] svg,
+[role='combobox'] svg {
+  transition: none;
+}
+
 /* ---------- dropdowns ---------- */
 @supports (appearance: base-select) {
   select,
@@ -98,22 +136,19 @@ input[type='number']::-webkit-outer-spin-button {
     /* The rules for ::-webkit-scrollbar don't reach in here. */
     scrollbar-width: thin;
     scrollbar-color: var(--ctl-bar) transparent;
-    opacity: 0;
-    translate: 0 -5px;
+    --ctl-cut: 1;
+    clip-path: inset(-40px -40px calc(var(--ctl-cut) * 100% - (1 - var(--ctl-cut)) * 40px) -40px);
     transition:
-      opacity 0.14s ease,
-      translate 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+      --ctl-cut 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
       overlay 0.18s allow-discrete,
       display 0.18s allow-discrete;
   }
   select:open::picker(select) {
-    opacity: 1;
-    translate: 0 0;
+    --ctl-cut: 0;
   }
   @starting-style {
     select:open::picker(select) {
-      opacity: 0;
-      translate: 0 -5px;
+      --ctl-cut: 1;
     }
   }
   /* Fits nowhere in full: under the field, as high as there is room. */
@@ -211,15 +246,6 @@ input[type='number']::-webkit-outer-spin-button {
   box-shadow: 0 12px 32px -10px var(--ctl-shadow);
   font-size: 13.5px;
   list-style: none;
-}
-.sug:popover-open {
-  animation: sug-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-}
-@keyframes sug-in {
-  from {
-    opacity: 0;
-    translate: 0 -5px;
-  }
 }
 .sug > li {
   margin: 0;

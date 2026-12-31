@@ -398,7 +398,7 @@ export function Overlay() {
             </button>
           </header>
 
-          <Presence when={menu === 'packs'} motion="own" className="ov__pop" role="menu" aria-label="Packs">
+          <Presence when={menu === 'packs'} motion="own" className="fx-drop ov__pop" role="menu" aria-label="Packs">
               {made.map((p) => (
                 <button
                   key={p.id}
@@ -421,7 +421,7 @@ export function Overlay() {
           {/* Always there, hidden when closed: the mode puts its own part in. */}
           <div
             ref={more}
-            className="ov__pop"
+            className="fx-drop ov__pop"
             role="menu"
             aria-label="More"
             hidden={moreState === 'gone'}

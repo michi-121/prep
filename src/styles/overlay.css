@@ -387,13 +387,6 @@ html.overlay body {
 /* ---------- the header's menus ----------
    Small popovers under the header's right end. They float over the
    body, so nothing under them moves; they never reach past the window. */
-@keyframes ov-pop {
-  from {
-    opacity: 0;
-    translate: 0 -4px;
-    scale: 0.98;
-  }
-}
 .ov__pop {
   position: absolute;
   z-index: 20;
@@ -411,21 +404,9 @@ html.overlay body {
   border-radius: 10px;
   background: var(--rt-panel);
   box-shadow: var(--lift-hi);
-  transform-origin: top right;
-  animation: ov-pop 0.16s var(--ease-out) both;
 }
 .ov__pop[hidden] {
   display: none;
-}
-.ov__pop[data-state='out'] {
-  animation: ov-pop-out 0.14s ease-in forwards;
-}
-@keyframes ov-pop-out {
-  to {
-    opacity: 0;
-    translate: 0 -4px;
-    scale: 0.98;
-  }
 }
 .ov__poplabel {
   padding: 7px 9px 3px;

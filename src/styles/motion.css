@@ -135,6 +135,7 @@ span.fx-appear {
 :root[data-motion='calm'] :is(.fx-pop, .fx-appear) {
   --pop-from: 0;
 }
+:root[data-motion='calm'] .fx-drop:not([data-state='out']),
 :root[data-motion='calm'] .fx-appear,
 :root[data-motion='calm'] .gd-hl {
   animation-name: fx-fade;

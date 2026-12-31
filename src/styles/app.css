@@ -94,12 +94,12 @@
   margin-bottom: 8px;
 }
 /* Of what was looked for, only what was found. */
-.set-body.is-found > .set-section:not(:has(.set-row)),
+.set-body.is-found > .set-section:not(:has(.set-row, .set-block)),
 .set-body.is-found .pp-news,
 .set-none {
   display: none;
 }
-.set-body.is-found:not(:has(.set-row)) + .set-none {
+.set-body.is-found:not(:has(.set-row, .set-block)) + .set-none {
   display: block;
 }
 .set-section {
@@ -990,7 +990,6 @@
   left: 0;
 }
 .df__float.is-up {
-  --pop-from: 6px;
   top: auto;
   bottom: calc(100% - 22px);
 }

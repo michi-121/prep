@@ -118,7 +118,6 @@
   background: var(--rt-panel);
   padding: 5px;
   box-shadow: var(--lift-hi);
-  transform-origin: 20% 0;
 }
 .xm-item {
   transition: background-color 0.12s ease;

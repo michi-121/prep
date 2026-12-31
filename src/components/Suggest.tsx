@@ -31,6 +31,7 @@ export function Suggest({ value, onValue, options, onKeyDown, onBlur, onClick, .
     const below = innerHeight - r.bottom - 12;
     const above = r.top - 12;
     const over = below < 150 && above > below;
+    el.classList.toggle('is-up', over);
     el.style.left = `${r.left}px`;
     el.style.width = `${r.width}px`;
     el.style.maxHeight = `${Math.min(260, over ? above : below)}px`;
@@ -107,7 +108,7 @@ export function Suggest({ value, onValue, options, onKeyDown, onBlur, onClick, .
         <ul
           ref={list}
           id={id}
-          className="sug"
+          className="sug fx-drop"
           popover="manual"
           role="listbox"
           onMouseDown={(e) => e.preventDefault()}

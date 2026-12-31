@@ -109,7 +109,7 @@ export function FocusPicker({ focus, fixed, parts, onPick }: Props) {
       >
         {fixed ? 'unpin' : 'pin'}
       </button>
-      <Presence when={open} motion="pop" className="ct-pick" role="dialog" aria-label="What the question is about">
+      <Presence when={open} motion="drop" className="ct-pick is-up" role="dialog" aria-label="What the question is about">
           <input
             className="rt-input"
             type="search"
